@@ -139,7 +139,7 @@ namespace Cliver
 
                         Write("Renaming session...: '" + Name + "' to '" + newName + "'");
 
-                        lock (names2Session)
+                        lock (lockObject)//(!)names2Session may bring to interlock
                         {
                             if (names2Session.ContainsKey(newName))
                                 throw new Exception("Such session already exists.");

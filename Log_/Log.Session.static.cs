@@ -13,14 +13,14 @@ namespace Cliver
     {
         public partial class Session
         {
-            static Dictionary<string, Session> names2Session = new Dictionary<string, Session>();
+            static readonly Dictionary<string, Session> names2Session = new Dictionary<string, Session>();
 
             /// <summary>
             /// Close all the sessions.
             /// </summary>
             internal static void CloseAll()
             {
-                lock (names2Session)
+                lock (lockObject)//(!)names2Session may bring to interlock
                 {
                     foreach (Session s in names2Session.Values)
                         s.Close(false);
@@ -36,7 +36,7 @@ namespace Cliver
             /// <returns>session</returns>
             public static Session Get(string sessionName)
             {
-                lock (names2Session)
+                lock (lockObject)//(!)names2Session may bring to interlock
                 {
                     if (!names2Session.TryGetValue(sessionName, out Session s))
                     {
@@ -53,7 +53,7 @@ namespace Cliver
             /// <returns>existing sessions</returns>
             public static List<Session> GetAll()
             {
-                lock (names2Session)
+                lock (lockObject)//(!)names2Session may bring to interlock
                 {
                     return names2Session.Values.ToList();
                 }
@@ -61,7 +61,7 @@ namespace Cliver
 
             //public static void ClearWritingEventHandlersAll()
             //{
-            //    lock (names2Session)
+            //    lock (lockObject)//(!)names2Session may bring to interlock
             //    {
             //        foreach (Session s in names2Session.Values)
             //            s.ClearWritingEventHandlers();

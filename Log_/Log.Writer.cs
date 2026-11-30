@@ -107,7 +107,16 @@ namespace Cliver
                     if (logWriter == null)
                     {
                         Directory.CreateDirectory(PathRoutines.GetFileDir(File));
-                        logWriter = new StreamWriter(File, true);
+                        //for (int i = 1; ; i++)
+                        //    try
+                        //    {
+                                logWriter = new StreamWriter(File, true);
+                            //    break;
+                            //}
+                            //catch (System.IO.IOException e)//???it may happen that a concurring thread opened this file already.
+                            //{
+                            //    File = PathRoutines.InsertSuffixBeforeFileExtension(File, "." + i, false);
+                            //}
                     }
 
                     message = (messageType == MessageType.LOG ? "" : messageType.ToString() + ": ") + message + (string.IsNullOrWhiteSpace(details) ? "" : "\r\n\r\n" + details);
