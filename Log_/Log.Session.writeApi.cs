@@ -14,6 +14,9 @@ namespace Cliver
 {
     public static partial class Log
     {
+        /// <summary>
+        /// Writing to Default log.
+        /// </summary>
         public partial class Session : IWriteApi
         {
             public void Error(Exception e)

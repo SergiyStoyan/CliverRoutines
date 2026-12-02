@@ -25,7 +25,7 @@ namespace Cliver
         /// </summary>
         public static void DeleteOldLogs(int deleteLogsOlderDays, Func<string, bool> askYesNo = null)
         {
-            lock (lockObject)//TEST??? to avoid interlock when writing to log from here
+            lock (lockLog)//TEST??? to avoid interlock when writing to log from here
             {
                 try
                 {

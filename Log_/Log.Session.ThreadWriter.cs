@@ -54,37 +54,37 @@ namespace Cliver
 
                 static internal ThreadWriter Get(Session session, System.Threading.Thread thread)
                 {
-                    lock (session.threadIds2TreadWriter)
-                    {
-                        ThreadWriter tw;
-                        if (!session.threadIds2TreadWriter.TryGetValue(thread.ManagedThreadId, out tw))
+                    if (!session.threadIds2TreadWriter.TryGetValue(thread.ManagedThreadId, out ThreadWriter tw))
+                        lock (session.threadIds2TreadWriter)
                         {
-                            //cleanup for dead thread logs
-                            List<System.Threading.Thread> oldLogThreads = session.threadIds2TreadWriter.Values.Where(a => !a.Thread.IsAlive).Select(a => a.Thread).ToList();
-                            foreach (System.Threading.Thread t in oldLogThreads)
+                            if (!session.threadIds2TreadWriter.TryGetValue(thread.ManagedThreadId, out tw))
                             {
-                                session.threadIds2TreadWriter[t.ManagedThreadId].Close();
-                                session.threadIds2TreadWriter.Remove(t.ManagedThreadId);
-                            }
+                                //cleanup for dead thread logs
+                                List<System.Threading.Thread> oldLogThreads = session.threadIds2TreadWriter.Values.Where(a => !a.Thread.IsAlive).Select(a => a.Thread).ToList();
+                                foreach (System.Threading.Thread t in oldLogThreads)
+                                {
+                                    session.threadIds2TreadWriter[t.ManagedThreadId].Close();
+                                    session.threadIds2TreadWriter.Remove(t.ManagedThreadId);
+                                }
 
-                            session.threadWriterCounter++;
-                            int logId;
-                            if (Log.ReuseThreadLogIndexes)
-                            {
-                                logId = 1;
-                                var ids = session.threadIds2TreadWriter.Values.OrderBy(a => a.Id).Select(a => a.Id);
-                                foreach (int id in ids)
-                                    if (logId == id)
-                                        logId++;
-                            }
-                            else
-                                logId = session.threadWriterCounter;
+                                session.threadWriterCounter++;
+                                int logId;
+                                if (Log.ReuseThreadLogIndexes)
+                                {
+                                    logId = 1;
+                                    var ids = session.threadIds2TreadWriter.Values.OrderBy(a => a.Id).Select(a => a.Id);
+                                    foreach (int id in ids)
+                                        if (logId == id)
+                                            logId++;
+                                }
+                                else
+                                    logId = session.threadWriterCounter;
 
-                            tw = new ThreadWriter(session, logId, thread);
-                            session.threadIds2TreadWriter.Add(thread.ManagedThreadId, tw);
+                                tw = new ThreadWriter(session, logId, thread);
+                                session.threadIds2TreadWriter.Add(thread.ManagedThreadId, tw);
+                            }
                         }
-                        return tw;
-                    }
+                    return tw;
                 }
             }
         }

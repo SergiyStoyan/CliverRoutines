@@ -195,7 +195,7 @@ namespace Cliver.Db
 
         void log(params object[] keyValuePairs)
         {
-            if (!Log.Main.Is2BeLogged(LogMessageType))
+            if (!Log.Default.Is2BeLogged(LogMessageType))
                 return;
             string m = "[" + connection.Database + "]...:\r\n" + Sql;
             List<string> kvs = new List<string>();

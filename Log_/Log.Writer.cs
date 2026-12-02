@@ -7,6 +7,7 @@ using System;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Cliver
 {
@@ -14,12 +15,24 @@ namespace Cliver
     {
         /// <summary>
         /// The base log writer. 
+        /// (!)It can be referenced in the code and reused so it never is disposed and removed from the dictionary.
         /// </summary>
-        abstract public partial class Writer
+        abstract public partial class Writer //: IDisposable
         {
+            //public void Dispose()
+            //{
+            //    Close();
+            //}
+
+            ~Writer()
+            {
+                Close();
+            }
+
             internal Writer(string name)
             {
                 Name = name;
+                Is2BeLogged = (messageType) => Log.Is2BeLogged(this, messageType);
             }
 
             /// <summary>
@@ -58,8 +71,7 @@ namespace Cliver
             {
                 lock (this)
                 {
-                    if (logWriter != null)
-                        logWriter.Close();
+                    logWriter?.Close();
                     logWriter = null;
                 }
             }
@@ -79,87 +91,43 @@ namespace Cliver
             {
                 lock (this)
                 {
-                    write(messageType, message, details);
-                    if (messageType == Log.MessageType.EXIT)
-                        Environment.Exit(0);
-                }
-            }
-            void write(Log.MessageType messageType, string message, string details = null)
-            {
-                lock (this)
-                {
-                    //WritingEvent.__Subscription?.Invoke(new WritingHandlerArguments { LogWriterName = Name, MessageType = messageType, Message = message, Details = details });
-                    Writing?.Invoke(Name, messageType, message, details);
-
-                    if (!Is2BeLogged(messageType))
-                        return;
-
-                    if (MaxFileSize > 0)
+                    //bool shouldLog = Writing?.GetInvocationList().Select(a => ((OnWrite)a)(this, messageType, message, details)).Any(a => a == true) ?? true;
+                    Writing?.Invoke(this, messageType, message, details);
+                    if (Is2BeLogged != null && Is2BeLogged(messageType))
                     {
-                        FileInfo fi = new FileInfo(File);
-                        if (fi.Exists && fi.Length > MaxFileSize)
+                        if (MaxFileSize > 0)
                         {
-                            fileCounter++;
-                            SetFile();
+                            FileInfo fi = new FileInfo(File);
+                            if (fi.Exists && fi.Length > MaxFileSize)
+                            {
+                                fileCounter++;
+                                SetFile();
+                            }
                         }
-                    }
 
-                    if (logWriter == null)
-                    {
-                        Directory.CreateDirectory(PathRoutines.GetFileDir(File));
-                        //for (int i = 1; ; i++)
-                        //    try
-                        //    {
-                                logWriter = new StreamWriter(File, true);
-                            //    break;
-                            //}
-                            //catch (System.IO.IOException e)//???it may happen that a concurring thread opened this file already.
-                            //{
-                            //    File = PathRoutines.InsertSuffixBeforeFileExtension(File, "." + i, false);
-                            //}
-                    }
+                        if (logWriter == null)
+                        {
+                            Directory.CreateDirectory(PathRoutines.GetFileDir(File));
+                            logWriter = new StreamWriter(File, true);
+                        }
 
-                    message = (messageType == MessageType.LOG ? "" : messageType.ToString() + ": ") + message + (string.IsNullOrWhiteSpace(details) ? "" : "\r\n\r\n" + details);
-                    logWriter.WriteLine(DateTime.Now.ToString(Log.TimePattern) + message);
-                    logWriter.Flush();
+                        message = (messageType == MessageType.LOG ? "" : messageType.ToString() + ": ") + message + (string.IsNullOrWhiteSpace(details) ? "" : "\r\n\r\n" + details);
+                        logWriter.WriteLine(DateTime.Now.ToString(Log.TimePattern) + message);
+                        logWriter.Flush();
+                    }
+                    if (messageType == MessageType.EXIT)
+                        Environment.Exit(0);
                 }
             }
             protected TextWriter logWriter = null;
 
-            public bool Is2BeLogged(Log.MessageType messageType)
-            {
-                switch (Level)
-                {
-                    case Level.NONE:
-                        return false;
-                    case Level.ERROR:
-                        if (messageType < MessageType.ERROR)
-                            return false;
-                        break;
-                    case Level.WARNING:
-                        if (messageType < MessageType.WARNING)
-                            return false;
-                        break;
-                    case Level.INFORM:
-                        if (messageType < MessageType.INFORM)
-                            return false;
-                        break;
-                    case Level.ALL:
-                        break;
-                    default:
-                        throw new Exception("Unknown option: " + Level);
-                }
-                return true;
-            }
+            public delegate bool OnIs2BeLogged(Log.MessageType messageType);
+            public OnIs2BeLogged Is2BeLogged = null;
 
             /// <summary>
             /// Called for Writing. 
             /// </summary>
-            /// <param name="logWriterName"></param>
-            /// <param name="messageType"></param>
-            /// <param name="message"></param>
-            /// <param name="details"></param>
-            public delegate void OnWrite(string logWriterName, Log.MessageType messageType, string message, string details);
+            public delegate void OnWrite(Writer writer, Log.MessageType messageType, string message, string details);
             /// <summary>
             /// Triggered before writing message.
             /// </summary>

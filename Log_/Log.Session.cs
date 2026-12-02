@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 namespace Cliver
 {
@@ -14,9 +15,20 @@ namespace Cliver
     {
         /// <summary>
         /// Log session.
+        /// (!)It can be referenced in the code and reused so it never is disposed and removed from the dictionary.
         /// </summary>
-        public partial class Session
+        public partial class Session //: IDisposable
         {
+            //public void Dispose()
+            //{
+            //    Close(false);
+            //}
+
+            ~Session()
+            {
+                Close(false);
+            }
+
             Session(string name)
             {
                 this.name = name;
@@ -55,10 +67,7 @@ namespace Cliver
             {
                 get
                 {
-                    lock (names2NamedWriter)//this lock is needed if Session::Close(string new_name) is being performed
-                    {
-                        return name;
-                    }
+                    return name;
                 }
             }
             string name;
@@ -70,12 +79,13 @@ namespace Cliver
             {
                 get
                 {
-                    lock (names2NamedWriter)//this lock is needed if Session::Close(string new_name) is being performed
-                    {
-                        if (dir == null)
-                            dir = getDir(name);
-                        return dir;
-                    }
+                    if (dir == null)
+                        lock (names2NamedWriter)//this lock is needed if Session.Close() is being performed
+                        {
+                            if (dir == null)
+                                dir = getDir(name);
+                        }
+                    return dir;
                 }
             }
             string dir;
@@ -92,15 +102,18 @@ namespace Cliver
             {
                 get
                 {
-                    lock (names2NamedWriter)//this lock is needed if Session::Close(string new_name) is being performed
+                    if (timeMark == null)
                     {
-                        if (timeMark == null)
+                        lock (names2NamedWriter)//this lock is needed if Session.Close() is being performed
                         {
-                            CreatedTime = DateTime.Now;
-                            timeMark = CreatedTime.ToString("yyMMddHHmmss");
+                            if (timeMark == null)
+                            {
+                                CreatedTime = DateTime.Now;
+                                timeMark = CreatedTime.ToString("yyMMddHHmmss");
+                            }
                         }
-                        return timeMark;
                     }
+                    return timeMark;
                 }
             }
             string timeMark = null;
@@ -139,7 +152,7 @@ namespace Cliver
 
                         Write("Renaming session...: '" + Name + "' to '" + newName + "'");
 
-                        lock (lockObject)//(!)names2Session may bring to interlock
+                        lock (lockLog)//(!)names2Session may bring to interlock
                         {
                             if (names2Session.ContainsKey(newName))
                                 throw new Exception("Such session already exists.");
@@ -194,14 +207,17 @@ namespace Cliver
             /// <summary>
             /// Close all log files in the session. 
             /// </summary>
-            /// <param name="reuse">if true, the same session folder can be used again, otherwise a new folder will be created for this session</param>
-            public void Close(bool reuse)
+            /// <param name="folderCanBeReused">if true, the same session folder can be used again, otherwise a new folder will be created for this session</param>
+            public void Close(bool folderCanBeReused)
             {
                 lock (names2NamedWriter)
                 {
                     lock (threadIds2TreadWriter)
                     {
-                        if (names2NamedWriter.Values.FirstOrDefault(a => !a.IsClosed) == null && threadIds2TreadWriter.Values.FirstOrDefault(a => !a.IsClosed) == null)
+                        ThreadRoutines.Lock(names2NamedWriter.Values);//to prevent writting to the logs while closing them
+                        ThreadRoutines.Lock(threadIds2TreadWriter.Values);//to prevent writting to the logs while closing them
+
+                        if (!names2NamedWriter.Values.Any(a => !a.IsClosed) && !threadIds2TreadWriter.Values.Any(a => !a.IsClosed))
                             return;
 
                         Write("Closing the log session...");
@@ -214,32 +230,54 @@ namespace Cliver
                             tw.Close();
                         //threadIds2TreadWriter.Clear(); !!!clearing writers will bring to duplicating them if they are referenced in the calling code.
 
-                        if (!reuse)
+                        if (!folderCanBeReused)
                         {
                             dir = null;
                             CreatedTime = DateTime.MinValue;
                             timeMark = null;
                             //names2Session.Remove(name);!!!removing session will bring to duplicating it if it is referenced in the calling code.
                         }
+
+                        ThreadRoutines.Unlock(threadIds2TreadWriter.Values);
+                        ThreadRoutines.Unlock(names2NamedWriter.Values);
                     }
                 }
             }
 
-            //public void ClearWritingEventHandlers()
+            //internal enum LockMode
             //{
-            //    lock (names2NamedWriter)
+            //    /// <summary>
+            //    /// Prevents changes to the writer lists.
+            //    /// </summary>
+            //    List,
+            //    /// <summary>
+            //    /// Prevents writting to the logs.
+            //    /// </summary>
+            //    List_Writers,
+            //}
+            //internal void Lock(LockMode mode)
+            //{
+            //    Monitor.Enter(names2NamedWriter);
+            //    Monitor.Enter(threadIds2TreadWriter);
+            //    switch (mode)
             //    {
-            //        lock (threadIds2TreadWriter)
-            //        {
-            //            Log.Write("Clearing all the writing event handlers in the session logs...");
-
-            //            foreach (NamedWriter nw in names2NamedWriter.Values)
-            //                nw.WritingEvent = null;
-
-            //            foreach (ThreadWriter tw in threadIds2TreadWriter.Values)
-            //                tw.WritingEvent = null;
-            //        }
+            //        case LockMode.List:
+            //            break;
+            //        case LockMode.List_Writers:
+            //            ThreadRoutines.Lock(names2NamedWriter.Values);//to prevent writting to the logs while closing them
+            //            ThreadRoutines.Lock(threadIds2TreadWriter.Values);//to prevent writting to the logs while closing them          
+            //            break;
+            //        default:
+            //            throw new Exception($"Unknown option: {mode}");
             //    }
+            //}
+
+            //internal void Unlock()
+            //{
+            //    ThreadRoutines.Unlock(threadIds2TreadWriter.Values);
+            //    ThreadRoutines.Unlock(names2NamedWriter.Values);
+            //    Monitor.Exit(threadIds2TreadWriter);
+            //    Monitor.Exit(names2NamedWriter);
             //}
         }
     }

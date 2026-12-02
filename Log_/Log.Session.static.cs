@@ -20,7 +20,7 @@ namespace Cliver
             /// </summary>
             internal static void CloseAll()
             {
-                lock (lockObject)//(!)names2Session may bring to interlock
+                lock (lockLog)//(!)names2Session may bring to interlock
                 {
                     foreach (Session s in names2Session.Values)
                         s.Close(false);
@@ -36,15 +36,16 @@ namespace Cliver
             /// <returns>session</returns>
             public static Session Get(string sessionName)
             {
-                lock (lockObject)//(!)names2Session may bring to interlock
-                {
-                    if (!names2Session.TryGetValue(sessionName, out Session s))
+                if (!names2Session.TryGetValue(sessionName, out Session s))
+                    lock (lockLog)//(!)names2Session may bring to interlock
                     {
-                        s = new Session(sessionName);
-                        names2Session[sessionName] = s;
+                        if (!names2Session.TryGetValue(sessionName, out s))
+                        {
+                            s = new Session(sessionName);
+                            names2Session[sessionName] = s;
+                        }
                     }
-                    return s;
-                }
+                return s;
             }
 
             /// <summary>
@@ -53,7 +54,7 @@ namespace Cliver
             /// <returns>existing sessions</returns>
             public static List<Session> GetAll()
             {
-                lock (lockObject)//(!)names2Session may bring to interlock
+                lock (lockLog)//(!)names2Session may bring to interlock
                 {
                     return names2Session.Values.ToList();
                 }

@@ -4,6 +4,9 @@
 //        http://www.cliversoft.com
 //********************************************************************************************
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace Cliver
@@ -13,6 +16,27 @@ namespace Cliver
     /// </summary>
     public static class ThreadRoutines
     {
+        /// <summary>
+        /// Locks on multiple objects in a deterministic order to prevent deadlocks caused by circular waiting.
+        /// (!)To reverse it, Unclock() must be used.
+        /// </summary>
+        /// <param name="lockObjects"></param>
+        public static void Lock(IEnumerable<object> lockObjects)
+        {
+            // (!)Sort deterministically so EVERY thread locks in the exact same order to prevent deadlocks caused by circular waiting. 
+            lockObjects.Distinct().OrderBy(a => RuntimeHelpers.GetHashCode(a)).ForEach(a => Monitor.Enter(a));
+        }
+
+        /// <summary>
+        /// Unlocks on multiple objects. Must be used consequently to Lock().
+        /// </summary>
+        /// <param name="lockObjects"></param>
+        public static void Unlock(IEnumerable<object> lockObjects)
+        {
+            // (!)Sort deterministically so EVERY thread unlocks in the reverse order to prevent deadlocks caused by circular waiting. 
+            lockObjects.Distinct().OrderByDescending(a => RuntimeHelpers.GetHashCode(a)).ForEach(a => Monitor.Exit(a));
+        }
+
         public static Thread Start(ThreadStart code, bool background = true, ApartmentState state = ApartmentState.Unknown)
         {
             Thread t = new Thread(code);

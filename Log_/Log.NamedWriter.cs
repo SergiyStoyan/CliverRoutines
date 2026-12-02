@@ -25,16 +25,17 @@ namespace Cliver
             /// <returns>wirter</returns>
             static public NamedWriter Get(string name)
             {
-                lock (names2NamedWriter)
-                {
-                    if (!names2NamedWriter.TryGetValue(name, out NamedWriter nw))
+                if (!names2NamedWriter.TryGetValue(name, out NamedWriter nw))
+                    lock (names2NamedWriter)
                     {
-                        nw = new NamedWriter(name);
-                        nw.SetFile();
-                        names2NamedWriter.Add(name, nw);
+                        if (!names2NamedWriter.TryGetValue(name, out nw))
+                        {
+                            nw = new NamedWriter(name);
+                            nw.SetFile();
+                            names2NamedWriter.Add(name, nw);
+                        }
                     }
-                    return nw;
-                }
+                return nw;
             }
             static Dictionary<string, NamedWriter> names2NamedWriter = new Dictionary<string, NamedWriter>();
 

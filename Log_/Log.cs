@@ -16,7 +16,7 @@ namespace Cliver
 {
     public static partial class Log
     {
-        static readonly object lockObject = new object();
+        static readonly object lockLog = new object();
 
         /// <summary>
         /// Shuts down the log engine and re-initializes it. Optional.
@@ -31,7 +31,7 @@ namespace Cliver
         }
         static void initialize(Mode? mode, List<string> baseDirs, bool useDefaultBaseDirs, int deleteLogsOlderThanDays, string rootDirName)
         {
-            lock (lockObject)
+            lock (lockLog)
             {
                 Log.CloseAll();
                 if (mode != null)
@@ -152,7 +152,7 @@ namespace Cliver
         public const string HEAD_SESSION_NAME = "";
 
         /// <summary>
-        /// Default log of the head session. 
+        /// Default log of Head session. 
         /// </summary>
         public static Writer Default
         {
@@ -163,7 +163,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Main log of the head session.
+        /// Main log of Head session.
         /// </summary>
         public static Session.NamedWriter Main
         {
@@ -174,7 +174,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Thread log of the head session.
+        /// Thread log of Head session.
         /// </summary>
         public static Session.ThreadWriter Thread
         {
@@ -239,12 +239,39 @@ namespace Cliver
             //EXIT2 = 41,
         }
 
+        public delegate bool OnIs2BeLogged(Writer writer, Log.MessageType messageType);
+        static public OnIs2BeLogged Is2BeLogged = delegate (Writer writer, Log.MessageType messageType)
+        {
+            switch (writer.Level)
+            {
+                case Level.NONE:
+                    return false;
+                case Level.ERROR:
+                    if (messageType < MessageType.ERROR)
+                        return false;
+                    break;
+                case Level.WARNING:
+                    if (messageType < MessageType.WARNING)
+                        return false;
+                    break;
+                case Level.INFORM:
+                    if (messageType < MessageType.INFORM)
+                        return false;
+                    break;
+                case Level.ALL:
+                    break;
+                default:
+                    throw new Exception("Unknown option: " + writer.Level);
+            }
+            return true;
+        };
+
         /// <summary>
         /// Clear all existing sessions and close all the logs.
         /// </summary>
         public static void CloseAll()
         {
-            lock (lockObject)
+            lock (lockLog)
             {
                 Session.CloseAll();
                 NamedWriter.CloseAll();
@@ -285,7 +312,7 @@ namespace Cliver
         }
         static void setRootDir()
         {
-            lock (lockObject)
+            lock (lockLog)
             {
                 List<Exception> es = new List<Exception>();
                 bool setBaseDir(string baseDir)

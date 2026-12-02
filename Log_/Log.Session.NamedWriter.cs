@@ -57,15 +57,16 @@ namespace Cliver
 
                 static internal NamedWriter Get(Session session, string name)
                 {
-                    lock (session.names2NamedWriter)
-                    {
-                        if (!session.names2NamedWriter.TryGetValue(name, out NamedWriter nw))
+                    if (!session.names2NamedWriter.TryGetValue(name, out NamedWriter nw))
+                        lock (session.names2NamedWriter)
                         {
-                            nw = new NamedWriter(session, name);
-                            session.names2NamedWriter.Add(name, nw);
+                            if (!session.names2NamedWriter.TryGetValue(name, out nw))
+                            {
+                                nw = new NamedWriter(session, name);
+                                session.names2NamedWriter.Add(name, nw);
+                            }
                         }
-                        return nw;
-                    }
+                    return nw;
                 }
             }
         }

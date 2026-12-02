@@ -12,12 +12,12 @@ using System.Reflection;
 namespace Cliver
 {
     /// <summary>
-    /// Writting log methods for the head session
+    /// Writing to Head session
     /// </summary>
     public static partial class Log
     {
         /// <summary>
-        /// Write exception with details.
+        /// Write exception with details to Default log of Head session.
         /// </summary>
         /// <param name="e"></param>
         public static void Error(Exception e)
@@ -26,7 +26,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write exception without details.
+        /// Write exception without details to Default log of Head session.
         /// </summary>
         /// <param name="e"></param>
         public static void Error2(Exception e)
@@ -35,7 +35,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write error with trace details.
+        /// Write error with trace details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         public static void Error(string message)
@@ -44,7 +44,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write error with exception and details.
+        /// Write error with exception and details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         /// <param name="e"></param>
@@ -54,7 +54,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write error without trace details.
+        /// Write error without trace details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Error2(string message)
@@ -63,7 +63,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write error with exception and without trace details.
+        /// Write error with exception and without trace details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         /// <param name="e"></param>
@@ -73,7 +73,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write object with the stack information.
+        /// Write object with the stack information to Default log of Head session.
         /// </summary>
         /// <param name="object_"></param>
         static public void Trace(object object_ = null)
@@ -82,7 +82,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write error with details and terminate the process.
+        /// Write error with details and terminate the process to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Exit(string message)
@@ -91,7 +91,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write error without details and terminate the process.
+        /// Write error without details and terminate the process to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Exit2(string message)
@@ -100,7 +100,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write exception with details and terminate the process.
+        /// Write exception with details and terminate the process to Default log of Head session.
         /// </summary>
         /// <param name="e"></param>
         static public void Exit(Exception e)
@@ -109,7 +109,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write warning with stack details.
+        /// Write warning with stack details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Warning(string message)
@@ -118,7 +118,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write warning with exception and details.
+        /// Write warning with exception and details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         /// <param name="e"></param>
@@ -128,7 +128,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write warning without details.
+        /// Write warning without details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Warning2(string message)
@@ -137,7 +137,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write warning with exception and without details.
+        /// Write warning with exception and without details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         /// <param name="e"></param>
@@ -147,7 +147,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write exception with details.
+        /// Write exception with details to Default log of Head session.
         /// </summary>
         /// <param name="e"></param>
         static public void Warning(Exception e)
@@ -156,7 +156,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write exception without details.
+        /// Write exception without details to Default log of Head session.
         /// </summary>
         /// <param name="e"></param>
         static public void Warning2(Exception e)
@@ -165,7 +165,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write message with details.
+        /// Write message with details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Inform0(string message)
@@ -174,7 +174,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write message without details.
+        /// Write message without details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Inform(string message)
@@ -183,7 +183,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write debug message with details.
+        /// Write debug message with details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Debug0(string message)
@@ -192,7 +192,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write debug message without details.
+        /// Write debug message without details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Debug(string message)
@@ -201,7 +201,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write message without type and with details.
+        /// Write with details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Write0(string message)
@@ -210,7 +210,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write message without type and without details.
+        /// Write without details to Default log of Head session.
         /// </summary>
         /// <param name="message"></param>
         static public void Write(string message)
@@ -219,7 +219,7 @@ namespace Cliver
         }
 
         /// <summary>
-        /// General writting log method.
+        /// Write to Default log of Head session.
         /// </summary>
         /// <param name="messageType"></param>
         /// <param name="message"></param>
@@ -230,7 +230,8 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write an Exception while treating MessageException types particularly.
+        /// Write to Default log of Head session.
+        /// MessageException types are processed respectively.
         /// </summary>
         /// <param name="e"></param>
         static public void Write(Exception e)
@@ -239,7 +240,8 @@ namespace Cliver
         }
 
         /// <summary>
-        /// Write a message with Exception while especially treating MessageException. 
+        /// Write to Default log of Head session.
+        /// MessageException types are processed respectively.
         /// </summary>
         /// <param name="message"></param>
         /// <param name="e"></param>
