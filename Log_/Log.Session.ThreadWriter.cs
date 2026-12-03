@@ -26,7 +26,7 @@ namespace Cliver
                 }
             }
 
-            Dictionary<int, ThreadWriter> threadIds2TreadWriter = new Dictionary<int, ThreadWriter>();
+            readonly Dictionary<int, ThreadWriter> threadIds2TreadWriter = new Dictionary<int, ThreadWriter>();
 
             int threadWriterCounter = 0;
 
