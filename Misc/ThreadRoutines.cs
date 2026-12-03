@@ -18,23 +18,26 @@ namespace Cliver
     {
         /// <summary>
         /// Locks on multiple objects in a deterministic order to prevent deadlocks caused by circular waiting.
-        /// (!)To reverse it, Unclock() must be used.
+        /// (!)To unlock the objects, Unlock() must be used.
         /// </summary>
-        /// <param name="lockObjects"></param>
-        public static void Lock(IEnumerable<object> lockObjects)
+        /// <param name="lockObjects">the ordered list of the objects locked on</param>
+        public static List<object> Lock(IEnumerable<object> lockObjects)
         {
-            // (!)Sort deterministically so EVERY thread locks in the exact same order to prevent deadlocks caused by circular waiting. 
-            lockObjects.Distinct().OrderBy(a => RuntimeHelpers.GetHashCode(a)).ForEach(a => Monitor.Enter(a));
+            // (!)Remember the order of locking so EVERY thread locks to prevent deadlocks caused by circular waiting. 
+            var orderedLockObjects = lockObjects.Distinct()/*.OrderBy(a => RuntimeHelpers.GetHashCode(a))*/.ToList();
+            orderedLockObjects.ForEach(a => Monitor.Enter(a));
+            return orderedLockObjects;
         }
 
         /// <summary>
         /// Unlocks on multiple objects. Must be used consequently to Lock().
         /// </summary>
-        /// <param name="lockObjects"></param>
-        public static void Unlock(IEnumerable<object> lockObjects)
+        /// <param name="orderedLockObjects">it must be the same list returned by Lock()</param>
+        public static void Unlock(List<object> orderedLockObjects)
         {
-            // (!)Sort deterministically so EVERY thread unlocks in the reverse order to prevent deadlocks caused by circular waiting. 
-            lockObjects.Distinct().OrderByDescending(a => RuntimeHelpers.GetHashCode(a)).ForEach(a => Monitor.Exit(a));
+            // (!)EVERY thread unlocks in the reverse order to prevent deadlocks caused by circular waiting. 
+            orderedLockObjects.Reverse();
+            orderedLockObjects.ForEach(a => Monitor.Exit(a));
         }
 
         public static Thread Start(ThreadStart code, bool background = true, ApartmentState state = ApartmentState.Unknown)

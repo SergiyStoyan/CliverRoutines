@@ -41,7 +41,7 @@ namespace Cliver
             NamedWriter _Main = null;
             public const string MAIN_WRITER_NAME = "";
 
-            Dictionary<string, NamedWriter> names2NamedWriter = new Dictionary<string, NamedWriter>();
+            readonly Dictionary<string, NamedWriter> names2NamedWriter = new Dictionary<string, NamedWriter>();
 
             /// <summary>
             /// Named log
