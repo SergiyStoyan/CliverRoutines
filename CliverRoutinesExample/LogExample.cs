@@ -42,7 +42,7 @@ namespace Example
             //sometimes you may need to rename a log session:
             logSession_Task.Rename("renamed_TASK");
             //optional; close the handlers and free memory
-            logSession_Task.Close(false);
+            logSession_Task.Close();
 
             //writing thread logs to explicitly created sessions
             Task.Start("TASK1");

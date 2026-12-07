@@ -87,6 +87,7 @@ namespace Cliver
             lock (this)
             {
                 setObject(settings);
+                settings.Trigger__Attached();
             }
         }
 

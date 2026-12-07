@@ -22,7 +22,7 @@ namespace Cliver
         /// This info identifies a certain Settings field/property in the application to which this object belongs. 
         /// All __Info instances are paired one-to-one with all Settings fields in the application. 
         /// Cloned Settings objects share the same __Info instance which means that while multiple Settings objects can reference the same Settings field, the field can reference only one of them (which is called as 'attached object').
-        /// For some rare needs (for instance when a Settings object was created by deserialization/cloning and therefore has empty __Info), setting __Info from an application's code is allowed (with caution!).
+        /// For some rare needs (for instance when a Settings object was created by deserialization/cloning and therefore its __Info is empty), setting __Info from an application's code is allowed (with caution!).
         /// </summary>
         [Newtonsoft.Json.JsonIgnore]
         public SettingsFieldInfo __Info
@@ -52,7 +52,9 @@ namespace Cliver
             Settings settings = __create(settingsFieldInfo, reset);
             settings.__Info = settingsFieldInfo;
             settings.__Loaded();
-            settings.__loading = false;
+            if (settings.__state == __State.ResetOrReloaded)
+                settings = settings.__Info.GetObject();
+            settings.__state = __State.Created;
             return settings;
         }
         static Settings __create(SettingsFieldInfo settingsFieldInfo, bool reset)
@@ -91,7 +93,13 @@ namespace Cliver
             }
             return settings;
         }
-        bool __loading = true;
+        enum __State
+        {
+            Creating,
+            ResetOrReloaded,
+            Created,
+        }
+        __State __state = __State.Creating;
 
         /// <summary>
         /// Indicates whether this Settings object is the value of the Settings field defined by __Info.
@@ -144,14 +152,15 @@ namespace Cliver
         /// Replaces the value of the field defined by __Info with a new object initiated with the default values. 
         /// Tries to load it from the initial file located in the app's directory. 
         /// If this file does not exist, it creates an object with the hardcoded values.
-        /// (!)Calling this method on a detached Settings object throws an exception because otherwise it could lead to a confusing effect. 
-        /// Nevertheless, it can be called from Loaded() method.
+        /// (!)Calling this method on a detached Settings object throws an exception because otherwise it could lead to a confusing effect: called on one object it might replace an other one.
+        /// Nevertheless, it can be called from __Loaded() and __UnsupportedFormatHandler().
         /// </summary>
         public void __Reset(/*bool ignoreInitFile = false*/)
         {
-            if (!__loading && !__IsAttached())//while technically it is possible, it could lead to a confusion: called on one object it might replace an other one!
+            if (__state != __State.Creating && !__IsAttached())//while technically it is possible, it could lead to a confusion: called on one object it might replace an other one!
                 throw new Exception("This method cannot be performed on this Settings object because it is not attached to its Settings field (" + __Info?.FullName + ").");
             __Info.ResetObject();
+            __state = __State.ResetOrReloaded;
         }
 
         /// <summary>
@@ -159,14 +168,15 @@ namespace Cliver
         /// Tries to load it from the storage file.
         /// If this file does not exist, it tries to load it from the initial file located in the app's directory. 
         /// If this file does not exist, it creates an object with the hardcoded values.
-        /// (!)Calling this method on a detached Settings object throws an exception because otherwise it could lead to a confusing effect. 
-        /// Nevertheless, it can be called from Loaded() method.
+        /// (!)Calling this method on a detached Settings object throws an exception because otherwise it could lead to a confusing effect: called on one object it might replace an other one.
+        /// Nevertheless, it can be called from __Loaded() and __UnsupportedFormatHandler().
         /// </summary>
         public void __Reload()
         {
-            if (!__loading && !__IsAttached())//while technically it is possible, it could lead to a confusion: called on one object it might replace an other one!
+            if (__state != __State.Creating && !__IsAttached())//while technically it is possible, it could lead to a confusion: called on one object it might replace an other one!
                 throw new Exception("This method cannot be performed on this Settings object because it is not attached to its Settings field (" + __Info?.FullName + ").");
             __Info.ReloadObject();
+            __state = __State.ResetOrReloaded;
         }
 
         /// <summary>
@@ -209,9 +219,19 @@ namespace Cliver
         #endregion
 
         /// <summary>
-        /// 
+        /// The object is created but not yet set to the respective Settings field/property.
         /// </summary>
-        virtual protected void __Loaded() { }
+        virtual protected void __Loaded()// __Created()
+        { }
+
+        /// <summary>
+        /// The object is created and set to the respective Settings field/property.
+        /// </summary>
+        virtual protected void __Attached() { }
+        internal void Trigger__Attached()
+        {
+            __Attached();
+        }
 
         /// <summary>
         /// 

@@ -170,7 +170,7 @@ namespace Cliver
             }
         }
 
-        public static IEnumerable<Assembly> GetAssemblyBranch(Assembly assembly, System.Text.RegularExpressions.Regex assemblyNameFilter)
+        public static IEnumerable<Assembly> GetAssemblyBranch(LoadMode loadMode, Assembly assembly, System.Text.RegularExpressions.Regex assemblyNameFilter)
         {
             if (!assemblyNameFilter.IsMatch(assembly.FullName))
                 yield break;
@@ -178,20 +178,22 @@ namespace Cliver
             afns.Add(assembly.FullName);
             yield return assembly;
             foreach (AssemblyName an in assembly.GetReferencedAssemblies())
-                foreach (Assembly aa in getAssemblyBranch(an, assemblyNameFilter, afns))
+                foreach (Assembly aa in getAssemblyBranch(loadMode, an, assemblyNameFilter, afns))
                     yield return aa;
         }
-        static IEnumerable<Assembly> getAssemblyBranch(AssemblyName assemblyName, System.Text.RegularExpressions.Regex assemblyNameFilter, HashSet<string> assemblyFuleNames)
+        static IEnumerable<Assembly> getAssemblyBranch(LoadMode loadMode, AssemblyName assemblyName, System.Text.RegularExpressions.Regex assemblyNameFilter, HashSet<string> assemblyFuleNames)
         {
             if (assemblyFuleNames.Contains(assemblyName.FullName))
                 yield break;
             if (!assemblyNameFilter.IsMatch(assemblyName.FullName))
                 yield break;
-            Assembly assembly = Assembly.Load(assemblyName);
+            Assembly assembly = Load(assemblyName, loadMode);
+            if(assembly == null)
+                yield break;
             assemblyFuleNames.Add(assembly.FullName);
             yield return assembly;
             foreach (AssemblyName an in assembly.GetReferencedAssemblies())
-                foreach (Assembly a in getAssemblyBranch(an, assemblyNameFilter, assemblyFuleNames))
+                foreach (Assembly a in getAssemblyBranch(loadMode, an, assemblyNameFilter, assemblyFuleNames))
                     yield return a;
         }
 
@@ -200,34 +202,50 @@ namespace Cliver
         /// </summary>
         /// <param name="assembly"></param>
         /// <param name="assemblyNamespaceFilter"></param>
-        /// <param name="typeLoadMode"></param>
+        /// <param name="loadMode"></param>
         /// <returns></returns>
-        public static IEnumerable<Assembly> GetAssemblyBranchByNamespace(Assembly assembly, System.Text.RegularExpressions.Regex assemblyNamespaceFilter, TypeLoadMode typeLoadMode)
+        public static IEnumerable<Assembly> GetAssemblyBranchByNamespace(LoadMode loadMode, Assembly assembly, System.Text.RegularExpressions.Regex assemblyNamespaceFilter)
         {
-            if (assembly.GetTypes(typeLoadMode).FirstOrDefault(a => assemblyNamespaceFilter.IsMatch(a.FullName)) == null)
+            if (assembly.GetTypes(loadMode).FirstOrDefault(a => assemblyNamespaceFilter.IsMatch(a.FullName)) == null)
                 yield break;
             HashSet<string> afns = new HashSet<string>();
             afns.Add(assembly.FullName);
             yield return assembly;
             foreach (AssemblyName an in assembly.GetReferencedAssemblies())
-                foreach (Assembly aa in getAssemblyBranchByNamespace(an, assemblyNamespaceFilter, afns, typeLoadMode))
+                foreach (Assembly aa in getAssemblyBranchByNamespace(loadMode, an, assemblyNamespaceFilter, afns))
                     yield return aa;
         }
-        static IEnumerable<Assembly> getAssemblyBranchByNamespace(AssemblyName assemblyName, System.Text.RegularExpressions.Regex assemblyNamespaceFilter, HashSet<string> assemblyFullNames, TypeLoadMode typeLoadMode)
+        static IEnumerable<Assembly> getAssemblyBranchByNamespace(LoadMode loadMode, AssemblyName assemblyName, System.Text.RegularExpressions.Regex assemblyNamespaceFilter, HashSet<string> assemblyFullNames)
         {
             if (assemblyFullNames.Contains(assemblyName.FullName))
                 yield break;
-            Assembly assembly = Assembly.Load(assemblyName);
-            if (assembly.GetTypes(typeLoadMode).FirstOrDefault(a => assemblyNamespaceFilter.IsMatch(a.FullName)) == null)
+            Assembly assembly = Load(assemblyName, loadMode);
+            if (assembly == null)
+                yield break;
+            if (assembly.GetTypes(loadMode).FirstOrDefault(a => assemblyNamespaceFilter.IsMatch(a.FullName)) == null)
                 yield break;
             assemblyFullNames.Add(assembly.FullName);
             yield return assembly;
             foreach (AssemblyName an in assembly.GetReferencedAssemblies())
-                foreach (Assembly a in getAssemblyBranchByNamespace(an, assemblyNamespaceFilter, assemblyFullNames, typeLoadMode))
+                foreach (Assembly a in getAssemblyBranchByNamespace(loadMode, an, assemblyNamespaceFilter, assemblyFullNames))
                     yield return a;
         }
 
-        public enum TypeLoadMode
+        public static Assembly Load(AssemblyName assemblyName, LoadMode loadMode)
+        {
+            try
+            {
+                return Assembly.Load(assemblyName);
+            }
+            catch (System.IO.FileNotFoundException e)
+            {
+                if (!loadMode.HasFlag(LoadMode.IgnoreAssemblyFileNotFound))
+                    throw;
+                return null;
+            }
+        }
+
+        public enum LoadMode
         {
             MustLoad = 0,
             /// <summary>
@@ -235,7 +253,7 @@ namespace Cliver
             /// </summary>
             IgnoreAssemblyFileNotFound = 1,
         }
-        static public Type[] GetTypes(this Assembly assembly, TypeLoadMode typeLoadMode)
+        static public Type[] GetTypes(this Assembly assembly, LoadMode loadMode)
         {
             try
             {
@@ -243,7 +261,7 @@ namespace Cliver
             }
             catch (ReflectionTypeLoadException e)
             {
-                if (!typeLoadMode.HasFlag(TypeLoadMode.IgnoreAssemblyFileNotFound) || null != e.LoaderExceptions.FirstOrDefault(a => !(a is System.IO.FileNotFoundException)))
+                if (!loadMode.HasFlag(LoadMode.IgnoreAssemblyFileNotFound) || null != e.LoaderExceptions.FirstOrDefault(a => !(a is System.IO.FileNotFoundException)))
                     throw;
                 return e.Types.Where(t => t != null).ToArray();
             }

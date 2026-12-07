@@ -225,7 +225,7 @@ namespace Cliver
         ///// </summary>
         ///// <param name="namespaces"></param>
         ///// <returns></returns>
-        //static public string GetAssembliesInfo(AssemblyRoutines.TypeLoadMode typeLoadMode, params string[] namespaces)
+        //static public string GetAssembliesInfo(AssemblyRoutines.LoadMode loadMode, params string[] namespaces)
         //{
         //    StackTrace stackTrace = new StackTrace();
         //    Assembly logAssembly = Assembly.GetExecutingAssembly();
@@ -233,7 +233,7 @@ namespace Cliver
         //    if (callingAssembly == null)
         //        callingAssembly = Assembly.GetEntryAssembly();
         //    return string.Join("\r\n",
-        //        AssemblyRoutines.GetAssemblyBranchByNamespace(callingAssembly, new Regex(string.Join("|", namespaces.Select(a => Regex.Escape(a)))), typeLoadMode)
+        //        AssemblyRoutines.GetAssemblyBranchByNamespace(callingAssembly, new Regex(string.Join("|", namespaces.Select(a => Regex.Escape(a)))), loadMode)
         //            .Distinct()
         //            .Select(a => a.GetName()).Select(a => a.Name + " - " + a.Version)
         //        );
@@ -244,7 +244,7 @@ namespace Cliver
         /// </summary>
         /// <param name="namespaceRegexPatterns"></param>
         /// <returns></returns>
-        static public string GetAssembliesInfo(AssemblyRoutines.TypeLoadMode typeLoadMode, params string[] namespaceRegexPatterns)
+        static public string GetAssembliesInfo(AssemblyRoutines.LoadMode loadMode, params string[] namespaceRegexPatterns)
         {
             StackTrace stackTrace = new StackTrace();
             Assembly logAssembly = Assembly.GetExecutingAssembly();
@@ -252,7 +252,7 @@ namespace Cliver
             if (callingAssembly == null)
                 callingAssembly = Assembly.GetEntryAssembly();
             return string.Join("\r\n",
-                AssemblyRoutines.GetAssemblyBranchByNamespace(callingAssembly, new Regex(string.Join("|", namespaceRegexPatterns)), typeLoadMode)
+                AssemblyRoutines.GetAssemblyBranchByNamespace(loadMode, callingAssembly, new Regex(string.Join("|", namespaceRegexPatterns)))
                     .Distinct()
                     .Select(a => a.GetName()).Select(a => a.Name + " - " + a.Version)
                 );

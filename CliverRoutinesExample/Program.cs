@@ -12,7 +12,7 @@ namespace Example
             {
                 //SleepRoutines.WaitForCondition(()=> { return false; }, 2000, 1000, true,3);
 
-                string s = Log.GetAssembliesInfo(AssemblyRoutines.TypeLoadMode.MustLoad, nameof(Cliver)/*, nameof(Example)*/);
+                string s = Log.GetAssembliesInfo(AssemblyRoutines.LoadMode.MustLoad, nameof(Cliver)/*, nameof(Example)*/);
                 Log.Inform("\r\n" + s);
 
                 LogExample.Run();

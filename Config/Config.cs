@@ -156,7 +156,7 @@ namespace Cliver
             }
             foreach (Assembly assembly in assemblies.Where(a => a != null))
             {
-                Type[] types = assembly.GetTypes(AssemblyRoutines.TypeLoadMode.IgnoreAssemblyFileNotFound);
+                Type[] types = assembly.GetTypes(AssemblyRoutines.LoadMode.IgnoreAssemblyFileNotFound);
                 IEnumerable<Type> settingsTypes = types.Where(t => !t.IsAbstract && t.IsSubclassOf(typeof(Settings)))/*.Distinct()*/;
                 if (settingsTypes.Any())
                     foreach (Type type in types)
