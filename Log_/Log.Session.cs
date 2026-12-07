@@ -24,10 +24,10 @@ namespace Cliver
             //    Close(false);
             //}
 
-            ~Session()
-            {
-                Close(false);
-            }
+            //~Session()
+            //{
+            //    Close(false);
+            //}
 
             Session(string name)
             {
@@ -157,7 +157,7 @@ namespace Cliver
                             if (names2Session.ContainsKey(newName))
                                 throw new Exception("Such session already exists.");
 
-                            Close(true);
+                            close(CloseMode.Close_RememberFolder);
 
                             names2Session.Remove(name);
                             name = newName;
@@ -205,38 +205,75 @@ namespace Cliver
             }
 
             /// <summary>
-            /// Close all log files in the session. 
+            /// Close all log files in the session. The session can be used after and will proceed in a new folder.
             /// </summary>
-            /// <param name="folderCanBeReused">if true, the same session folder can be used again, otherwise a new folder will be created for this session</param>
-            public void Close(bool folderCanBeReused)
+            public void Close()
             {
-                List<object> orderedLockObjects = new List<object> { names2NamedWriter, threadIds2TreadWriter };
-                orderedLockObjects.AddRange(names2NamedWriter.Values);//to prevent writting to the logs while closing them
-                orderedLockObjects.AddRange(threadIds2TreadWriter.Values);//to prevent writting to the logs while closing them
-                orderedLockObjects = ThreadRoutines.Lock(orderedLockObjects);
+                close(CloseMode.Close_ForgetFolder);
+            }
 
-                if (!names2NamedWriter.Values.Any(a => !a.IsClosed) && !threadIds2TreadWriter.Values.Any(a => !a.IsClosed))
-                    return;
+            /// <summary>
+            /// (!)Use with caution! Closes and forgets the session and its writers. 
+            /// Re-using them can bring to interlock or exceptions.
+            /// </summary>
+            public void Remove()
+            {
+                close(CloseMode.Remove);
+            }
 
-                Write("Closing the log session...");
+            enum CloseMode
+            {
+                /// <summary>
+                /// Closes all log files in the session. The session can be re-open and proceed in the same forlder.
+                /// </summary>
+                Close_RememberFolder,
+                /// <summary>
+                /// Closes all log files in the session. The session can be re-open and proceed in a new forlder.
+                /// </summary>
+                Close_ForgetFolder,
+                /// <summary>
+                /// (!)Use with caution! Closes and forgets the session and its writers. 
+                ///  Re-using them can bring to interlock or exceptions.
+                /// </summary>
+                Remove,
+            }
 
-                foreach (NamedWriter nw in names2NamedWriter.Values)
-                    nw.Close();
-                //names2NamedWriter.Clear(); !!! clearing writers will bring to duplicating them if they are referenced in the calling code.
+            void close(CloseMode closeMode)
+            {
+                lock (names2NamedWriter)
+                    lock (threadIds2TreadWriter)
+                    {
+                        List<object> orderedLockObjects = new List<object>();
+                        orderedLockObjects.AddRange(names2NamedWriter.Values);//to prevent writting to the logs while closing them
+                        orderedLockObjects.AddRange(threadIds2TreadWriter.Values);//to prevent writting to the logs while closing them
+                        orderedLockObjects = ThreadRoutines.Lock(orderedLockObjects);
 
-                foreach (ThreadWriter tw in threadIds2TreadWriter.Values)
-                    tw.Close();
-                //threadIds2TreadWriter.Clear(); !!!clearing writers will bring to duplicating them if they are referenced in the calling code.
+                        Write("Closing the log session...");
 
-                if (!folderCanBeReused)
-                {
-                    dir = null;
-                    CreatedTime = DateTime.MinValue;
-                    timeMark = null;
-                    //names2Session.Remove(name);!!!removing session will bring to duplicating it if it is referenced in the calling code.
-                }
+                        foreach (NamedWriter nw in names2NamedWriter.Values)
+                            nw.Close();
+                        if (closeMode == CloseMode.Remove)
+                            names2NamedWriter.Clear();//(!)clearing writers will bring to duplicating them if they are referenced in the calling code.
 
-                ThreadRoutines.Unlock(orderedLockObjects);
+                        foreach (ThreadWriter tw in threadIds2TreadWriter.Values)
+                            tw.Close();
+                        if (closeMode == CloseMode.Remove)
+                            threadIds2TreadWriter.Clear();//(!)clearing writers will bring to duplicating them if they are referenced in the calling code.
+
+                        if (closeMode != CloseMode.Close_RememberFolder)
+                        {
+                            dir = null;
+                            CreatedTime = DateTime.MinValue;
+                            timeMark = null;
+                            if (closeMode == CloseMode.Remove)
+                                lock (lockLog)//(!)names2Session may bring to interlock
+                                {
+                                    names2Session.Remove(name);//(!)removing session will bring to duplicating it if it is referenced in the calling code.
+                                }
+                        }
+
+                        ThreadRoutines.Unlock(orderedLockObjects);
+                    }
             }
 
             //internal enum LockMode

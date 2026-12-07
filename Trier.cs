@@ -28,9 +28,9 @@ namespace Cliver
 
         public virtual bool Success { get; protected set; } = false;
 
-        public virtual TimeSpan Delay { get; set; } = new TimeSpan(0, 0, 0);
+        public virtual TimeSpan Delay { get; set; } = TimeSpan.Zero;
 
-        public DateTime NextRunTime { get; protected set; } = new DateTime(0);
+        public DateTime NextRunTime { get; protected set; } = DateTime.MinValue;
 
         virtual public T Run<T>(Func<T> function) where T : class
         {
@@ -97,10 +97,7 @@ namespace Cliver
         {
             Message = message;
             onStart();
-            //T result = await base.RunAsync(function);
-            Task<T> t = new Task<T>(() => Run(function));
-            t.Start();
-            T result = await t;
+            T result = await Task.Run(() => Run(function));
             onEnd();
             return result;
         }

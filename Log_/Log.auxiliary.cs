@@ -25,81 +25,72 @@ namespace Cliver
         /// </summary>
         public static void DeleteOldLogs(int deleteLogsOlderDays, Func<string, bool> askYesNo = null)
         {
-            lock (lockLog)//TEST??? to avoid interlock when writing to log from here
+            if (deleteLogsOlderDays < 0)
+                return;
+            DateTime firstLogTime = DateTime.Now.AddDays(-deleteLogsOlderDays);
+            //!!!sometimes no session is created yet by this moment or this function is called without log at all, so the session list can be empty
+            DateTime currentLogTime = Session.GetAll().Select(a => a.CreatedTime).DefaultIfEmpty(DateTime.Now.AddHours(-1)).Min();
+            if (firstLogTime > currentLogTime)
+                firstLogTime = currentLogTime;
+
+            DirectoryInfo di = new DirectoryInfo(Log.RootDir);
+            if (!di.Exists)
+                return;
+
+            string alert;
+            if (Log.mode.HasFlag(Mode.FOLDER_PER_SESSION))
             {
-                try
+                alert = "Session data including caches and logs older than " + firstLogTime.ToString() + " are to be deleted.\r\nDelete?";
+                foreach (DirectoryInfo d in di.GetDirectories())
                 {
-                    if (deleteLogsOlderDays < 0)
-                        return;
-                    DateTime firstLogTime = DateTime.Now.AddDays(-deleteLogsOlderDays);
-                    //!!!sometimes no session is created yet by this moment or this function is called without log at all, so the session list can be empty
-                    DateTime currentLogTime = Session.GetAll().Select(a => a.CreatedTime).DefaultIfEmpty(DateTime.Now.AddHours(-1)).Min();
-                    if (firstLogTime > currentLogTime)
-                        firstLogTime = currentLogTime;
-
-                    DirectoryInfo di = new DirectoryInfo(Log.RootDir);
-                    if (!di.Exists)
-                        return;
-
-                    string alert;
-                    if (Log.mode.HasFlag(Mode.FOLDER_PER_SESSION))
+                    if (headSession != null && d.FullName.StartsWith(headSession.Dir, StringComparison.InvariantCultureIgnoreCase))
+                        continue;
+                    if (d.LastWriteTime >= firstLogTime)
+                        continue;
+                    if (alert != null)
                     {
-                        alert = "Session data including caches and logs older than " + firstLogTime.ToString() + " are to be deleted.\r\nDelete?";
-                        foreach (DirectoryInfo d in di.GetDirectories())
-                        {
-                            if (headSession != null && d.FullName.StartsWith(headSession.Dir, StringComparison.InvariantCultureIgnoreCase))
-                                continue;
-                            if (d.LastWriteTime >= firstLogTime)
-                                continue;
-                            if (alert != null)
-                            {
-                                if (askYesNo == null)
-                                    Log.Main.Inform("Deleting session data including caches and logs older than " + firstLogTime.ToString());
-                                else
-                                    if (!askYesNo(alert))
-                                        return;
-                                alert = null;
-                            }
-                            Log.Main.Inform("Deleting old directory: " + d.FullName);
-                            try
-                            {
-                                d.Delete(true);
-                            }
-                            catch (Exception e)
-                            {
-                                Log.Error(e);
-                            }
-                        }
+                        if (askYesNo == null)
+                            Log.Inform("Deleting session data including caches and logs older than " + firstLogTime.ToString());
+                        else
+                            if (!askYesNo(alert))
+                                return;
+                        alert = null;
                     }
-                    else //if (Log.mode.HasFlag(Mode.ONE_FOLDER))//default
+                    Log.Inform("Deleting old directory: " + d.FullName);
+                    try
                     {
-                        alert = "Logs older than " + firstLogTime.ToString() + " are to be deleted.\r\nDelete?";
-                        foreach (FileInfo f in di.GetFiles())
-                        {
-                            if (f.LastWriteTime >= firstLogTime)
-                                continue;
-                            if (alert != null)
-                            {
-                                if (askYesNo == null)
-                                    Log.Main.Inform("Deleting logs older than " + firstLogTime.ToString());
-                                else if (!askYesNo(alert))
-                                    return;
-                                alert = null;
-                            }
-                            Log.Main.Inform("Deleting old file: " + f.FullName);
-                            try
-                            {
-                                f.Delete();
-                            }
-                            catch (Exception e)
-                            {
-                                Log.Error(e);
-                            }
-                        }
+                        d.Delete(true);
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error(e);
                     }
                 }
-                finally
+            }
+            else //if (Log.mode.HasFlag(Mode.ONE_FOLDER))//default
+            {
+                alert = "Logs older than " + firstLogTime.ToString() + " are to be deleted.\r\nDelete?";
+                foreach (FileInfo f in di.GetFiles())
                 {
+                    if (f.LastWriteTime >= firstLogTime)
+                        continue;
+                    if (alert != null)
+                    {
+                        if (askYesNo == null)
+                            Log.Inform("Deleting logs older than " + firstLogTime.ToString());
+                        else if (!askYesNo(alert))
+                            return;
+                        alert = null;
+                    }
+                    Log.Inform("Deleting old file: " + f.FullName);
+                    try
+                    {
+                        f.Delete();
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error(e);
+                    }
                 }
             }
         }

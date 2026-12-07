@@ -16,17 +16,29 @@ namespace Cliver
             static readonly Dictionary<string, Session> names2Session = new Dictionary<string, Session>();
 
             /// <summary>
-            /// Close all the sessions.
+            /// Close all the sessions. The sessions can be used after and will proceed in new folders.
             /// </summary>
             internal static void CloseAll()
             {
                 lock (lockLog)//(!)names2Session may bring to interlock
                 {
                     foreach (Session s in names2Session.Values)
-                        s.Close(false);
-                    names2Session.Clear();
+                        s.Close();
+                    //names2Session.Clear(); !!!removing a session will bring to duplicating it if it is referenced in the calling code. It can cause interlock!
                 }
             }
+
+            ///// <summary>
+            ///// (!)Use with caution. Closes and forgets sessions and their writers. Re-using them can bring to interlock or exceptions.
+            ///// </summary>
+            //internal static void RemoveAll()
+            //{
+            //    lock (lockLog)//(!)names2Session may bring to interlock
+            //    {
+            //        foreach (Session s in names2Session.Values)
+            //            s.Remove();
+            //    }
+            //}
 
             /// <summary>
             /// Get the session.
