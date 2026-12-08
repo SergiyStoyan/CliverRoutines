@@ -6,13 +6,13 @@ namespace Example
 {
     class ConfigExample
     {
-        static public Log.Session Log = Cliver.Log.Session.Get("ConfigExample");
+        static public readonly Log.Session Log = Cliver.Log.Session.Get("ConfigExample");
 
         public static void Run()
         {
             var watch = new System.Diagnostics.Stopwatch();
             watch.Start();
-            
+
             //(!)mandatory; initialize settings
             Config.Reload();
 

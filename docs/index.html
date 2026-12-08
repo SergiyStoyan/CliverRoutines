@@ -11,25 +11,25 @@
 <body>
     <script src="prism.js"></script>
     <div class='header'>
-        <div class='mainHeader'>CliverRoutines  .*</div>
+        <div class='mainHeader'>CliverRoutines 7.*</div>
     </div>
 
     <div class='content'>
         <h1><a name='overview'>Overview</a></h1>
-        <p> CliverRoutines is a cross-platform C# lib which includes:
+        <p> CliverRoutines is a cross-platform C# library that includes:
 
  <ul>
-                <li> <a href="#config">application settings manager</a> superseding .NET <code>ConfigurationManager</code>;</li>
-                <li> <a href="#log">logger</a> with <a href='#thread_log'>threading</a> and <a href='#log_session'>session</a> support;</li>
+                <li> <a href="#config">an application settings manager</a> superseding .NET <code>ConfigurationManager</code>;</li>
+                <li> <a href="#log">a logger</a> with <a href='#thread_log'>threading</a> and <a href='#log_session'>session</a> support;</li>
                 <li> <a href="#miscellaneous">auxiliary routines</a>;</li>
             </ul>
 			
 <p><b>Compatibility</b>
-<br>CliverRoutines has been developed in .NET Standard 2.0 and supposed to run on any platform that adopts C# including .NET, Xamarin, Mono.			
-<br>A concern on a certain platform might arise due to peculiarities of its file system.
+<br>CliverRoutines was developed in .NET Standard 2.0 and is designed to run on any platform that supports C# including .NET, Xamarin and Mono.			
+<br>Issues on a certain platform might arise due to the peculiarities of its file system.
 
 			<p>CliverRoutines has been used on:
-<br> - Windows 7+ including windows services;
+<br> - Windows 7+ (including windows services);
 <br> - macOS;
 <br> - Android;
 
@@ -63,7 +63,7 @@ function setLicense() {
 
 setLicense();
 </script>
-        <p>*Notice that CliverRoutines may use third-party software as command line tools or linked libraries which should be licensed independently.
+        <p>*Notice that CliverRoutines may use third-party software as command line tools or linked libraries which must be licensed independently.
 
 
 
@@ -78,7 +78,7 @@ setLicense();
 
             <h1><a name='config'>Config</a></h1>
 
-<a href='#config'><code>Cliver.Config</code></a> is an application settings manager intended as a capable, yet simple in use replacement for .NET ConfigurationManager.
+<a href='#config'><code>Cliver.Config</code></a> is an application settings manager intended as a capable, yet easy-to-use replacement for .NET ConfigurationManager.
 
 <p><b>Features:</b>
 
@@ -93,11 +93,11 @@ setLicense();
 
 <p><b>Idea:</b> 
 
-<br><a href='#settings_class'>Settings types</a> are ordinary C# classes that you define in your code according to your needs thus achieving a great flexibility. <a href='#config'><code>Cliver.Config</code></a> automatically detects static <a href='#settings_field'>fields/properties</a> that are of those types and facilitates their serialization/deserialization to/from disk.
+<br><a href='#settings_class'>Settings types</a> are ordinary C# classes that you define in your code according to your needs thus achieving great flexibility. <a href='#config'><code>Cliver.Config</code></a> automatically detects static <a href='#settings_field'>fields/properties</a> of those types and facilitates their serialization/deserialization to/from storage.
 
-<p>While <a href='#config'><code>Cliver.Config</code></a> was designed primarily as a settings manager, in conjunction with <code>System.Linq</code> it can be used as a simple nosql database.			
+<p>While <a href='#config'><code>Cliver.Config</code></a> was designed primarily as a settings manager, in conjunction with <code>System.Linq</code> it can also be used as a simple nosql database.			
 
-<p>To grasp how to use it by example, refer directly to <a href='#config_usage'>the usage</a>.	
+<p>To grasp how to use it by example, refer directly to <a href='#config_usage'>the usage section</a>.	
 			
 			
 			
@@ -106,15 +106,15 @@ setLicense();
 			
 
 <h2><a name='settings_class'>Settings type</a></h2>
-<a href='#settings_class'>Settings type</a> is a custom class whose fields and properties are serialized/deserialized according to the needs of the application. 
+A <a href='#settings_class'>Settings type</a> is a custom class whose fields and properties are serialized/deserialized according to the needs of the application. 
 
 <p>While generally a <a href='#settings_class'>settings class</a> can be considered as a fully functional class, it must comply with the following conditions:
-<br> - it must inherit from <a href='#cliver_settings'><code>Cliver.Settings</code></a> class. This inheritance can be indirectly via other classes;
+<br> - it must inherit from the <a href='#cliver_settings'><code>Cliver.Settings</code></a> class. This inheritance can be indirect via other classes;
 <br> - it must either have no explicit constructor or have a <code>public</code> parameterless one;
 		
 <p>There can be any number of <a href='#settings_class'>settings types</a> defined in your code.
 
-<p>All <code>Settings</code>-specific methods have the prefix __ to be easily distinguished from own methods of derived classes.
+<p>All <code>Settings</code>-specific methods begin with the prefix <code>__</code> to distinguish them from methods native to derived classes.
 			
 <p>Example of a <a href='#settings_class'>settings type</a>:			
 <script type="text/plain" class="language-csharp">public class GeneralSettings : Cliver.UserSettings //serialized to the user data directory.
@@ -122,7 +122,7 @@ setLicense();
 	public List<string> RecentFiles; 	
 	public Color HighlightColor = Color.Orange;
 	
-	protected override void __Loaded()
+	protected override void __Created()
 	{
 		if(RecentFiles == null)
 			RecentFiles = new List<string>(); 
@@ -143,10 +143,10 @@ setLicense();
 <h3><a name='serializable_field'>Serializable fields</a></h3>
 <a href='#serializable_field'>Serializable fields</a> are fields or properties of a <a href='#settings_class'>settings class</a> that are <span class='attention'>(!)</span><code>public</code> and non-static. 
 
-<p>Serialization/deserialization is performed by <a href='https://www.newtonsoft.com/json' target='_blank'>Newtonsoft.Json</a> engine.			
-Hence, you can apply attributes provided by Newtonsoft.Json to <a href='#serializable_field'>serializable fields</a> to alter their serialization behavior. To do so, you have to reference Newtonsoft.Json in your project. <span class='attention'>(!)</span>To avoid compilation problems, make sure that it is the same version that is referenced by CliverRoutines. For more info refer to <a href='https://www.newtonsoft.com/json' target='_blank'>Newtonsoft.Json</a> documentation. 			
+<p>Serialization/deserialization is performed by the <a href='https://www.newtonsoft.com/json' target='_blank'>Newtonsoft.Json</a> engine.			
+Hence, you can apply attributes provided by Newtonsoft.Json to <a href='#serializable_field'>serializable fields</a> to alter their serialization behavior. To do so, you have to reference Newtonsoft.Json in your project. <span class='attention'>(!)</span>To avoid compilation problems, make sure that it is the same version referenced by CliverRoutines. For more info refer to the <a href='https://www.newtonsoft.com/json' target='_blank'>Newtonsoft.Json</a> documentation. 			
 			
-<p><span class='attention'>(!)</span>While a <a href='#settings_class'>settings class</a> can implement any logic and members, remember that nevertheless there are restrictions for what and how can be serialized. For instance, data which depend on the current application state like <code>events, FieldInfo</code> types will be lost through serialization.
+<p><span class='attention'>(!)</span>While a <a href='#settings_class'>settings class</a> can implement any logic and members, remember that nevertheless there are restrictions on what and how data can be serialized. For instance, data that depends on the current application state like <code>events or FieldInfo</code> types will be lost through serialization.
 
 
 
@@ -155,7 +155,7 @@ Hence, you can apply attributes provided by Newtonsoft.Json to <a href='#seriali
 						
             <h3><a name='cliver_settings'>Cliver.Settings</a></h3>
 			<a href='#cliver_settings'><code>Cliver.Settings</code></a> is a base class for building custom <a href='#settings_class'>settings types</a> in your code.
-<p>It exposes the members that allow managing serialization routine in its derivatives:
+<p>It exposes the members that allow managing the serialization routine in its derivatives:
 <br> - property <code>__Info</code> which links an instance of <a href='#settings_class'>a settings type</a> to a certain <a href='#settings_field'>settings field</a>;
 <br> - serialization methods;
 <br> - auxiliary methods. Some of them can be redefined in your <a href='#settings_class'>settings class</a> if needed;
@@ -167,27 +167,27 @@ Hence, you can apply attributes provided by Newtonsoft.Json to <a href='#seriali
 
 
             <h4><a name="cliver_usersettings">Cliver.UserSettings</a></h4>
-<a href="#cliver_usersettings"><code>Cliver.UserSettings</code></a> is a <a href='#cliver_settings'><code>Cliver.Settings</code></a> derivative which performs serialization to the current user's application data directory. 
+<a href="#cliver_usersettings"><code>Cliver.UserSettings</code></a> is a <a href='#cliver_settings'><code>Cliver.Settings</code></a> derivative that performs serialization to the current user's application data directory. 
 
 
 
 
             <h4><a name="cliver_appsettings">Cliver.AppSettings</a></h4>
-<a href="#cliver_appsettings"><code>Cliver.AppSettings</code></a> is a <a href='#cliver_settings'><code>Cliver.Settings</code></a> derivative which performs serialization to the common (user-irrelevant) application data directory. 
-<p><span class='attention'>(!)</span>Writing to this directory on Windows may require additional permissions which is solved by <code>Cliver.Win.AppSettings</code> in CliverWinRoutines package.
+<a href="#cliver_appsettings"><code>Cliver.AppSettings</code></a> is a <a href='#cliver_settings'><code>Cliver.Settings</code></a> derivative that performs serialization to the common (user-irrelevant) application data directory. 
+<p><span class='attention'>(!)</span>Writing to this directory on Windows may require additional permissions which is solved by <code>Cliver.Win.AppSettings</code> in the CliverWinRoutines package.
 
 				    
 			
 
             <h4><a name="cliver_portablesettings">Cliver.PortableSettings</a></h4>
-<a href="#cliver_portablesettings"><code>Cliver.PortableSettings</code></a> is a <a href='#cliver_settings'><code>Cliver.Settings</code></a> derivative which performs serialization to the app's directory, still creating its own folder in it.
+<a href="#cliver_portablesettings"><code>Cliver.PortableSettings</code></a> is a <a href='#cliver_settings'><code>Cliver.Settings</code></a> derivative that performs serialization to the app's directory, still creating its own folder in it.
 
 				    
 			
 
             <h4><a name="cliver_0portablesettings0">Cliver.PortableSettings0</a></h4>
-<a href="#cliver_portablesettings0"><code>Cliver.PortableSettings0</code></a> is a <a href='#cliver_settings'><code>Cliver.Settings</code></a> derivative which performs serialization directly to the app's directory. 
-<p><span class='attention'>(!)</span>In this case the <a href='#storage_file'>storage file</a> coincides with the <a href='#initial_file'>initial file</a> which thus will be ovewritten by <code>__Save()</code> call.
+<a href="#cliver_portablesettings0"><code>Cliver.PortableSettings0</code></a> is a <a href='#cliver_settings'><code>Cliver.Settings</code></a> derivative that performs serialization directly to the app's directory. 
+<p><span class='attention'>(!)</span>In this case the <a href='#storage_file'>storage file</a> coincides with the <a href='#initial_file'>initial file</a> which will thus be overwritten by a <code>__Save()</code> call.
 
 				    
 				   
@@ -209,10 +209,10 @@ Hence, you can apply attributes provided by Newtonsoft.Json to <a href='#seriali
 
 			
 <p><a href='#settings_field'>Settings fields</a> are automatically detected and initialized by <a href='#config'><code>Cliver.Config</code></a>.
-<p>Behavior of a <a href='#settings_field'>settings field</a> can be influenced by <a href='#config_Attributes'>the attributes</a> applied to it or its <a href='#settings_class'>type</a>. 
+<p>The behavior of a <a href='#settings_field'>settings field</a> can be influenced by <a href='#config_Attributes'>the attributes</a> applied to it or its <a href='#settings_class'>type</a>. 
 
 <p>There can be any number of <a href='#settings_field'>settings fields</a> in your code.
-<br> Usually you need to have only one <a href='#settings_field'>settings field</a> per <a href='#settings_class'>settings type</a>, but there is no problem to declare any number of <a href='#settings_field'>settings fields</a> of the same <a href='#settings_class'>settings type</a>.
+<br> Usually you need to have only one <a href='#settings_field'>settings field</a> per <a href='#settings_class'>settings type</a>, but there is no problem declaring any number of <a href='#settings_field'>settings fields</a> of the same <a href='#settings_class'>settings type</a>.
 				   
 <p>Example of a <a href='#settings_field'>settings field</a>:
 <script type="text/plain" class="language-csharp">public partial class Archive
@@ -242,7 +242,7 @@ public class HistorySettings : Cliver.UserSettings
 
 		
 <h3>Initialization</h3>
-<br> Detection and initialization of <a href='#settings_field'>settings field</a>s must be triggered from your code. It is done by calling either <code>Config.Reload()</code> or <code>Config.Reset()</code> method at the beginning of the application. 
+<br> Detection and initialization of <a href='#settings_field'>settings field</a>s must be triggered from your code. This is done by calling either the <code>Config.Reload()</code> or <code>Config.Reset()</code> method at the beginning of the application. 
 
 <p>The initialization can be preceded by optional configuration of the <a href='#config'><code>Cliver.Config</code></a> engine (examples: <a href='#config_Assembly_scope'>assembly scope</a>, <a href='#config_Load_order'>load order</a>. For the complete options, refer to the API).
 <script type="text/plain" class="language-csharp">//optional configuration
@@ -259,7 +259,7 @@ Cliver.Config.Reload();//mandatory;</script>
 <br> - assemblies that are referenced by the calling assembly;
 <br>The search scope is limited this way in order not to load more assemblies which inevitably takes place while enumerating through them. 
  
-<p>If needed, the assembly scope can be configured explicitly in your code by setting <code>Cliver.Config.ExplicitlyTrackedAssemblies</code> before initializing <a href='#config'><code>Cliver.Config</code></a> engine:
+<p>If needed, the assembly scope can be configured explicitly in your code by setting <code>Cliver.Config.ExplicitlyTrackedAssemblies</code> before initializing the <a href='#config'><code>Cliver.Config</code></a> engine:
 <script type="text/plain" class="language-csharp">Cliver.Config.ExplicitlyTrackedAssemblies = new List<System.Reflection.Assembly> { Assembly.GetExecutingAssembly() };
 Cliver.Config.Reload();</script>		
 			
@@ -270,9 +270,9 @@ Cliver.Config.Reload();</script>
 			
 			
 <h3><a name='storage_file'>Storage file</a></h3>
-	<a href='#storage_file'>Storage file</a> stores serialized data for one <a href='#settings_field'>settings field</a>. Thus, every <a href='#settings_field'>settings field</a> has its own <a href='#storage_file'>storage file</a>. 
+	A <a href='#storage_file'>storage file</a> stores serialized data for one <a href='#settings_field'>settings field</a>. Thus, every <a href='#settings_field'>settings field</a> has its own <a href='#storage_file'>storage file</a>. 
 		
-		<p>It is (re)created by <code>__Save()</code> method:
+		<p>It is (re)created by the <code>__Save()</code> method:
 <script type="text/plain" class="language-csharp">public partial class Settings
 {
 	public static GeneralSettings General;
@@ -283,7 +283,7 @@ Settings.General.__Save();</script>
 			
 			
 			<h4>Path</h4>
-			<p><a href='#storage_file'>Storage file</a>'s path is defined as follows: the file directory is predetermined by the <a href='#settings_class'>settings type</a> and the file name is predetermined by the <a href='#settings_field'>settings field</a>'s full path in the code.
+			<p>The <a href='#storage_file'>storage file</a>'s path is defined as follows: the file directory is predetermined by the <a href='#settings_class'>settings type</a> and the file name is predetermined by the <a href='#settings_field'>settings field</a>'s full path in the code.
 									
 <p>See the example:
 <script type="text/plain" class="language-csharp">namespace Example
@@ -322,19 +322,19 @@ The <a href='#storage_file'>storage file</a> path of <a href='#settings_field'>s
 			
 			
 <h3><a name='initial_file'>Initial file</a></h3>
-			<p><a href='#initial_file'>Initial file</a> keeps values that override the values hard-coded in a <a href='#settings_class'>settings type</a>'s definition. Each <a href='#settings_field'>settings field</a> can have its own <a href='#initial_file'>initial file</a> and thus can have its own initial value set distinct from the hard-coded one. 
+			<p>An <a href='#initial_file'>initial file</a> keeps values that override the values hard-coded in a <a href='#settings_class'>settings type</a>'s definition. Each <a href='#settings_field'>settings field</a> can have its own <a href='#initial_file'>initial file</a> and thus can have its own initial value set distinct from the hard-coded one. 
 			
 			<p>It is optional and has the same format as a <a href='#storage_file'>storage file</a>.
 			
-		<p><a href='#initial_file'>Initial file</a> is (re)read by <code>__Reset()</code> method or, when no <a href='#storage_file'>storage file</a> exists, also by <code>__Reload()</code> method.
+		<p>The <a href='#initial_file'>initial file</a> is (re)read by the <code>__Reset()</code> method or, when no <a href='#storage_file'>storage file</a> exists, also by the <code>__Reload()</code> method.
 			
 			<p>It is supplied in the same directory as the application's entry assembly.
 		 
 			
-			<p><a href='#initial_file'>Initial file</a> is used when:
+			<p>An <a href='#initial_file'>initial file</a> is used when:
 			<br> - initial settings data is too big to be kept in code;
-			<br> - initial settings data is managed easier in a file than in code;
-			<br> - the application has several <a href='#settings_field'>settings fields</a> of the same <a href='#settings_class'>type</a> and each of them must be initiated by its own value set;
+			<br> - initial settings data is managed more easily in a file than in code;
+			<br> - the application has several <a href='#settings_field'>settings fields</a> of the same <a href='#settings_class'>type</a> and each of them must be initialized by its own value set;
 						
 			
 			
@@ -349,7 +349,7 @@ The <a href='#storage_file'>storage file</a> path of <a href='#settings_field'>s
 		public static GeneralSettings General;
 	}
 }</script>
-Name of the <a href='#initial_file'>initial file</a> of the <a href='#settings_field'>settings field</a> <code>Settings.General</code> will be 'App.Settings.General.json'.
+The name of the <a href='#initial_file'>initial file</a> of the <a href='#settings_field'>settings field</a> <code>Settings.General</code> will be 'App.Settings.General.json'.
 
 
 
@@ -359,13 +359,13 @@ Name of the <a href='#initial_file'>initial file</a> of the <a href='#settings_f
             <br><a href='#config'><code>Cliver.Config</code></a> performs loading of a <a href='#settings_field'>settings field</a> in the following order:
 			
 			<p><code><b>Reload()</code></b>
-			<br> - from one's <a href='#storage_file'>storage file</a> if exists;
-			<br> - from one's <a href='#initial_file'>initial file</a> if exists;
-			<br> - from the values predefined in one's <a href='#settings_class'>settings type</a>;
+			<br> - from its <a href='#storage_file'>storage file</a> if one exists;
+			<br> - from its <a href='#initial_file'>initial file</a> if one exists;
+			<br> - from the values predefined in its <a href='#settings_class'>settings type</a>;
 		
 			<p><code><b>Reset()</code></b>
-			<br> - from one's <a href='#initial_file'>initial file</a> if exists;
-			<br> - from the values predefined in one's <a href='#settings_class'>settings type</a>;
+			<br> - from its <a href='#initial_file'>initial file</a> if one exists;
+			<br> - from the values predefined in its <a href='#settings_class'>settings type</a>;
 		
 	
 
@@ -406,8 +406,8 @@ public class Server
 }</script>
 
 
-        <p>Add this call at the beginning of your application, to make <a href='#config'><code>Cliver.Config</code></a> detect all <a href='#settings_field'>settings fields</a> in the code and initialize them:
-<script type="text/plain" class="language-csharp">//it can be called many times; every call re-initializes all the settings.
+        <p>Add this call at the beginning of your application, to make <a href='#config'><code>Cliver.Config</code></a> detect all <a href='#settings_field'>settings fields</a> in the code and initialize them:
+<script type="text/plain" class="language-csharp">//it can be called multiple times; every call re-initializes all the settings.
 Cliver.Config.Reload();//mandatory call before using settings</script>
 
 
@@ -426,8 +426,8 @@ Settings.Connection.__Reset();
 //pass to a function
 Server server = Settings.Connection.Servers.Find(a => a.Name == "host1");
 connect(Settings.General.ClientPort, server.Host, server.Port);</script>
-			<p>To find live examples, refer to CliverRoutinesExample project in CliverRoutines solution.
-			<br>For the complete usage options, review <a href='#config'><code>Cliver.Config</code></a> API and annotations. 
+			<p>To find live examples, refer to the CliverRoutinesExample project in the CliverRoutines solution.
+			<br>For the complete usage options, review the <a href='#config'><code>Cliver.Config</code></a> API and annotations. 
 
 
 
@@ -439,10 +439,10 @@ connect(Settings.General.ClientPort, server.Host, server.Port);</script>
 		   <br>But you, too, can create or clone instances of <a href='#settings_class'>settings types</a>. And if a <a href='#settings_field'>settings field</a> is non-readonly, you can replace its value with another instance. 
 <br>See <a href='#swapping_settings'>the replacing example</a>.
 		   
-		   <p>A <a href='#settings_class'>settings type</a> instance keeps information about its <a href='#settings_field'>settings field</a> in <code>__Info</code> object which is created only by <a href='#config'><code>Cliver.Config</code></a>. Therefore, an instance that is created by your code has <code>__Info</code> empty until you set it with the <code>__Info</code> taken from the respective instance generated by <a href='#config'><code>Cliver.Config</code></a>.		   
+		   <p>A <a href='#settings_class'>settings type</a> instance keeps information about its <a href='#settings_field'>settings field</a> in the <code>__Info</code> object which is created only by <a href='#config'><code>Cliver.Config</code></a>. Therefore, an instance that is created by your code has <code>__Info</code> empty until you set it with the <code>__Info</code> taken from the respective instance generated by <a href='#config'><code>Cliver.Config</code></a>.		   
 		   
-<p>If an instance of a <a href='#settings_class'>settings type</a> is the value of the <a href='#settings_field'>settings field</a> pointed by its <code>__Info</code>, it is called <i>attached</i>, otherwise, <i>detached</i>. 
-		   <br>This distinction is important because detached <a href='#settings_class'>settings type</a> instances have a restricted functionality because otherwise it would lead to a confusion. So, when replacing the value of a <a href='#settings_field'>settings field</a> with a new instance, make sure that the latter has <code>__Info</code> pointing to this <a href='#settings_field'>settings field</a>. 
+<p>If an instance of a <a href='#settings_class'>settings type</a> is the value of the <a href='#settings_field'>settings field</a> pointed to by its <code>__Info</code>, it is called <i>attached</i>, otherwise, it is <i>detached</i>. 
+		   <br>This distinction matters because detached <a href='#settings_class'>settings type</a> instances have restricted functionality to prevent confusion when modifying an unintended instance. So, when replacing the value of a <a href='#settings_field'>settings field</a> with a new instance, make sure that the latter has <code>__Info</code> pointing to this <a href='#settings_field'>settings field</a>. 
 		   <br>  See <a href='#passing_to_process'>the passing example</a>.
 
 
@@ -450,7 +450,7 @@ connect(Settings.General.ClientPort, server.Host, server.Port);</script>
 
 
 <h2><a name='config_Attributes'>Attributes</a></h2>
-<p>Class <code>Cliver.SettingsAttributes</code> exposes attributes which are applicable to <a href='#settings_field'>settings fields</a> and/or <a href='#settings_class'>settings types</a>. Those attributes allow altering <a href='#settings_field'>settings fields</a> features. Attributes of a <a href='#settings_field'>settings field</a> can be accessed at runtime though its <code>__Info</code> property. For example:
+<p>Class <code>Cliver.SettingsAttributes</code> exposes attributes that are applicable to <a href='#settings_field'>settings fields</a> and/or <a href='#settings_class'>settings types</a>. Those attributes allow altering <a href='#settings_field'>settings field</a> features. Attributes of a <a href='#settings_field'>settings field</a> can be accessed at runtime through its <code>__Info</code> property. For example:
 
 
 <script type="text/plain" class="language-csharp">[SettingsAttributes.Config(Indented = false)]//to serialize without indention
@@ -474,7 +474,7 @@ class GeneralSettings : Cliver.UserSettings//UserSettings based class is seriali
 
             <h3><a name='restoring_predefined_collections'><span class='attention'>(!)</span>Predefined collections</a></h3>
 			
-			Pay attention that when you predefine a collection of values in your code, it will be doubled every time when it is saved/restored. It is how <code>Newtonsoft.Json</code> works by default.
+			Pay attention that when you predefine a collection of values in your code, it will be doubled every time when it is saved/restored. This how <code>Newtonsoft.Json</code> works by default.
 			<br>To alter this behavior, add the attribute as in the example below:
 
 <script type="text/plain" class="language-csharp">public class GeneralSettings : Cliver.UserSettings
@@ -533,7 +533,7 @@ Settings.General.__Save();</script>
 
 
             <h3><a name=''>Polymorphism</a></h3>
-Being ordinary C# classes, <a href='#settings_class'>settings types</a> allow polymorphism. That is, you can build many <a href='#settings_class'>settings types</a> inheriting from the same parent and easily switch between them depending on the application logic. See the example.
+Being ordinary C# classes, <a href='#settings_class'>settings types</a> allow polymorphism. That is, you can build multiple <a href='#settings_class'>settings types</a> inheriting from the same parent and easily switch between them depending on the application logic. See the example.
 
 <p>Define a base <a href='#settings_class'>settings type</a> and its derivatives:
 <script type="text/plain" class="language-csharp">//base settings class which you will reference in your code
@@ -660,7 +660,7 @@ Settings.Server.__Save();
 ...
 connect(Settings.Server.Host, Settings.Server.Password.Value);</script>
 
-<p>With this encryption, the value is kept encrypted almost all the process time, being decrypted only when called explicitly. It is more secure against RAM sniffers.
+<p>With this encryption, the value is kept encrypted almost the entire process time, being decrypted only when called explicitly. It is more secure against RAM sniffers.
 
 
 
@@ -705,14 +705,14 @@ Settings.General.__Save();</script>
 
 
             <h3><a name=''>Upgrading settings type</a></h3>
-Sometimes, when you upgrade an application, a <a href='#settings_class'>settings type</a> in it is changed that way that the new application cannot deserialize properly a <a href='#storage_file'>storage file</a> produced by an older application. When it happens, <a href='#config'><code>Cliver.Config</code></a> engine calls method <code>__UnsupportedFormatHandler()</code> which you can override.
+Sometimes, when you upgrade an application, a <a href='#settings_class'>settings type</a> in it is changed in such a way that the new application cannot deserialize properly a <a href='#storage_file'>storage file</a> produced by an older application. When this happens, the <a href='#config'><code>Cliver.Config</code></a> engine calls the method <code>__UnsupportedFormatHandler()</code> which you can override.
 
 <p><code>__UnsupportedFormatHandler()</code> is called in the following cases:
-<br>- deserialization engine thew an exception meaning that the <a href='#settings_field'>settings field</a> could not be deserialized and is set to a default value;
-<br>- the <a href='#settings_field'>settings field</a> was deserialized but its type version is still not acceptable meaning that some restored data may be deteriorated and need amending. This can be the case only if attribute <code>TypeVersion</code> is specified;
+<br>- the deserialization engine threw an exception meaning that the <a href='#settings_field'>settings field</a> could not be deserialized and is set to a default value;
+<br>- the <a href='#settings_field'>settings field</a> was deserialized but its type version is still not acceptable meaning that some restored data may be deteriorated and need amending. This can be the case only if the attribute <code>TypeVersion</code> is specified;
 
 <p><b>TypeVersion attribute</b>
-<br>By adding the attribute <code>TypeVersion</code> to a certain <a href='#settings_class'>settings type</a> you assign a version to its definition in the code. When the application serializes an instance of this <a href='#settings_class'>settings type</a>, its version is stored in the <a href='#storage_file'>storage file</a> as <code>__TypeVersion</code> property. Each time when you alter the <a href='#settings_class'>settings type</a>'s definition, you should also alter its version specified by the attribute. Thus, when a newer application reads an older <a href='#storage_file'>storage file</a> or vice versa, an older application reads a newer <a href='#storage_file'>storage file</a>, the type version in the <a href='#storage_file'>storage file</a> does not correspond to the version set by the attribute and therefore <a href='#config'><code>Cliver.Config</code></a> engine will call <code>__UnsupportedFormatHandler()</code>.
+<br>By adding the attribute <code>TypeVersion</code> to a certain <a href='#settings_class'>settings type</a> you assign a version to its definition in the code. When the application serializes an instance of this <a href='#settings_class'>settings type</a>, its version is stored in the <a href='#storage_file'>storage file</a> as the <code>__TypeVersion</code> property. Each time when you alter the <a href='#settings_class'>settings type</a>'s definition, you should also alter its version specified by the attribute. Thus, when a newer application reads an older <a href='#storage_file'>storage file</a> or vice versa, an older application reads a newer <a href='#storage_file'>storage file</a>, the type version in the <a href='#storage_file'>storage file</a> does not correspond to the version set by the attribute and therefore the <a href='#config'><code>Cliver.Config</code></a> engine will call <code>__UnsupportedFormatHandler()</code>.
 
 <p>No matter why <code>__UnsupportedFormatHandler()</code> was called, within it you can provide a smooth migration of old data to the new format. See the example below:
 
@@ -806,7 +806,7 @@ class TemplatesSettings : Cliver.UserSettings//UserSettings based class is seria
 
 
             <h3><a name='config_Load_order'>Load order</a></h3>
-Sometimes, if <a href='#settings_class'>settings types</a> depend on each other, you may need to configure the order in which they are initialized. It can be done by setting <code>InitializationOrderedSettingsTypes</code> before calling <code>Reload()</code>:
+Sometimes, if <a href='#settings_class'>settings types</a> depend on each other, you may need to configure the order in which they are initialized. This can be done by setting <code>InitializationOrderedSettingsTypes</code> before calling <code>Reload()</code>:
 <script type="text/plain" class="language-csharp">Config.InitializationOrderedSettingsTypes = new System.Collections.Generic.List<Type> { typeof(GeneralSettings), typeof(TemplatesSettings) };
 Config.Reload();</script>
 
@@ -841,12 +841,12 @@ You can pass a <a href='#settings_field'>settings field</a> to another process. 
 
 <br> - cross-platform;
 <br> - thread-safe;
-<br> - <a href="#log_session">session</a> oriented - an application can write multiple log <a href="#log_session">sessions</a> successively or simultaneously. It is helpful when an application performs multiple independent tasks;
+<br> - <a href="#log_session">session</a> oriented - an application can write multiple log <a href="#log_session">sessions</a> successively or simultaneously. This is helpful when an application performs multiple independent tasks;
 <br> - <a href="#thread_log">thread</a> oriented - it can automatically write a log per thread;
 <br> - auto-cleanup of old logs;
 <br> - diagnostic output;
 
-<p>To grasp how to use it for logging sufficient in most applications, refer directly to <a href='#log_usage'>the usage</a>.		
+<p>To grasp how to use it for logging sufficient for most applications, refer directly to <a href='#log_usage'>the usage section</a>.		
 
 
 
@@ -855,7 +855,7 @@ You can pass a <a href='#settings_field'>settings field</a> to another process. 
 A <a href='#log_session'>session</a> is a collection of logs that is dedicated to a certain logical task. Usually a log belongs to some <a href='#log_session'>session</a> (but can be a <a href='#log_Sessionless_log'>sessionless log</a>). 
 			
 			<p>Depending on <a href='#log'><code>Cliver.Log</code></a> configuration, it is either:
-			<br> - all the <a href='#log_session'>sessions</a> share the same folder. Log files have their session name in their names;
+			<br> - all <a href='#log_session'>sessions</a> share the same folder, and log files have their session name in their names;
 			<br> - or, each <a href='#log_session'>session</a> creates its own folder to which all its logs are written;
 			
             <p> Session folders can be used to store additional data like caches etc.
@@ -892,7 +892,7 @@ Log.Write("message");//shortcut for Log.Head.Write("message");</script>
 
 
 			<h3><a name='default_log'>Default log</a></h3>
-<a href='#default_log'>The default log</a> of a <a href='#log_session'>session</a> is the log that is called without explicit reference. Depending on <a href='#log'><code>Cliver.Log</code></a> configuration, it can be either <a href='#main_log'>the main log</a> (by default) or <a href='#thread_log'>thread log</a>.
+The <a href='#default_log'>default log</a> of a <a href='#log_session'>session</a> is the log that is called without explicit reference. Depending on <a href='#log'><code>Cliver.Log</code></a> configuration, it can be either <a href='#main_log'>the main log</a> (by default) or the <a href='#thread_log'>thread log</a>.
 		
     <p><a href='#default_log'>The default log</a> is handy as a shortcut for trivial logging when everything is written to the same file:
 <script type="text/plain" class="language-csharp">using Cliver;
@@ -929,7 +929,7 @@ Log.Initialize(Log.Mode.FOLDER_PER_SESSION, new List<string> { Log.AppCompanyCom
 
 
     <h2><a name='named_log'>Named log</a></h2>
-    <a href='#named_log'>Named log</a> is a log that can be referenced by a custom name.
+    A <a href='#named_log'>named log</a> is a log that can be referenced by a custom name.
 	<p>The name of a <a href='#named_log'>named log</a> is a part of its file name.
 
 			
@@ -1038,14 +1038,14 @@ historyLog.Inform("sessionless log");</script>
 //optional configuration. See the API and annotations for options.
 Log.Level = Log.Level.WARNING;
 
-//optional initialization. It can be called many times; every call closes all the logs and re-initializes the engine.
+//optional initialization. It can be called multiple times; every call closes all the logs and re-initializes the engine.
 Log.Initialize(Log.Mode.FOLDER_PER_SESSION); //this call is not mandatory if you are ok with default settings.</script>
 
 
          <p>      Write to log:
 <script type="text/plain" class="language-csharp">Log.Inform("test message"); //trivial logging</script> 
-			<p>To see live examples, refer to CliverRoutinesExample project in CliverRoutines solution. 
-			<br>For the complete usage options, review <a href='#log'><code>Cliver.Log</code></a> API and annotations.
+			<p>To see live examples, refer to the CliverRoutinesExample project in the CliverRoutines solution. 
+			<br>For the complete usage options, review the <a href='#log'><code>Cliver.Log</code></a> API and annotations.
 		 
   
 
@@ -1067,7 +1067,7 @@ Log.Initialize(Log.Mode.FOLDER_PER_SESSION); //this call is not mandatory if you
 
     <div class='footer'>
         <script src='copyright.js'></script>
-        &nbsp;2006 - 2023&nbsp;&nbsp;<a href="javascript:window.location.href = '&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#115;&#101;&#114;&#103;&#101;&#121;&#46;&#115;&#116;&#111;&#121;&#97;&#110;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;'" target="_top">Sergiy Stoyan</a>
+        &nbsp;2006 - 2026&nbsp;&nbsp;<a href="javascript:window.location.href = '&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#115;&#101;&#114;&#103;&#101;&#121;&#46;&#115;&#116;&#111;&#121;&#97;&#110;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;'" target="_top">Sergiy Stoyan</a>
        
     </div>
 

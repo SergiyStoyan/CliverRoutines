@@ -51,7 +51,7 @@ namespace Cliver
         {
             Settings settings = __create(settingsFieldInfo, reset);
             settings.__Info = settingsFieldInfo;
-            settings.__Loaded();
+            settings.__Created();
             if (settings.__state == __State.ResetOrReloaded)
                 settings = settings.__Info.GetObject();
             settings.__state = __State.Created;
@@ -93,6 +93,7 @@ namespace Cliver
             }
             return settings;
         }
+
         enum __State
         {
             Creating,
@@ -221,8 +222,7 @@ namespace Cliver
         /// <summary>
         /// The object is created but not yet set to the respective Settings field/property.
         /// </summary>
-        virtual protected void __Loaded()// __Created()
-        { }
+        virtual protected void __Created() { }
 
         /// <summary>
         /// The object is created and set to the respective Settings field/property.

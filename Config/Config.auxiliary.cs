@@ -16,9 +16,9 @@ namespace Cliver
     {
         #region these methods are here to have 'this S settings' so as to cast the clone properly
         /// <summary>
-        /// Creates a new instance of the given Settings field initiated with default values.
+        /// Creates a new instance of the given Settings initiated with default/hardcoded values.
         /// Tries to load values from the initial file located in the app's directory. 
-        /// If this file does not exist, it creates an object with the hardcoded values.
+        /// If this file does not exist, creates an object with hardcoded values.
         /// (!)The new instance shares the same __Info object with the original instance.
         /// </summary>
         /// <typeparam name="S"></typeparam>
@@ -34,8 +34,8 @@ namespace Cliver
         /// <summary>
         /// Creates a new instance of the given Settings field initiated with stored values.
         /// Tries to load values from the storage file.
-        /// If this file does not exist, it tries to load values from the initial file located in the app's directory. 
-        /// If this file does not exist, it creates an object with the hardcoded values.
+        /// If this file does not exist, tries to load values from the initial file located in the app's directory. 
+        /// If this file does not exist, creates an object with default/hardcoded values.
         /// (!)The new instance shares the same __Info object with the original instance.
         /// </summary>
         /// <typeparam name="S"></typeparam>

@@ -1,0 +1,3 @@
+﻿- migrate from Newtonsoft.Json to System.Text.Json (? the latter does not support ploymorphism well),
+- ? add to Config the entire serializer configuration, or even probably possibility to use any serializer which corresponds the interface 
+(what is the goal? An interace can be introduced but the veriety of attributes cannot be replaced);

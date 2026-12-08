@@ -36,6 +36,11 @@ namespace Cliver
             Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
         }
 
+        public static void Start(this ProcessStartInfo processStartInfo)
+        {
+            Process.Start(processStartInfo);
+        }
+
         public static IEnumerable<Process> GetProcesses(string exeFile)
         {
             string exeFileDir = PathRoutines.GetFileDir(exeFile).ToLower();
