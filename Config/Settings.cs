@@ -37,8 +37,8 @@ namespace Cliver
                 //    throw new Exception("SettingsFieldInfo cannot be set to NULL.");//to ensure that no __Info object can be lost in the custom application scope !!!it can be lost anyway
                 if (value != null)
                 {
-                    if (value.Type != GetType())
-                        throw new Exception($"Trying to set {nameof(SettingsFieldInfo)} with {nameof(SettingsFieldInfo.Type)} == {value.Type.FullName} when expected {GetType().FullName}");
+                    if (!GetType().IsAssignableFrom(value.Type))
+                        throw new Exception($"Trying to set {nameof(SettingsFieldInfo)} where {nameof(SettingsFieldInfo.Type)} == {value.Type.FullName} while it must be {GetType().FullName} or a derived type.");
                     if (Config.GetSettingsFieldInfo(value.FullName) != value)
                         throw new Exception($"This SettingsFieldInfo object is not registered in {nameof(Config)}. Probably it was created before the re-initialization.");
                 }
@@ -119,16 +119,16 @@ namespace Cliver
         {
             lock (this)
             {
-                if (__Info == null)//it can be called on a detached instance in order to be used by UnsupportedFormatHandler(). Also, saving a detached object is not confusing.
-                    throw new Exception("This method cannot be performed on this Settings object because its __Info is not set.");
+                if (!__Saving())//allows processing substituted Settings with no __Info
+                    return;
+                if (__Info == null)//still it can be called on a detached instance in order to be used by UnsupportedFormatHandler(). Also, saving a detached object is not confusing.
+                    throw new Exception($"This {nameof(Settings)} object cannot be saved because its {nameof(__Info)} is not set.");
                 __save();
             }
         }
         void __save()
         {
             __TypeVersion = __Info.TypeVersion;
-            if (!__Saving())
-                return;
             string s = Serialization.Json.Serialize(this, __Info.Indented, true, !__Info.NullSerialized, false/*!!!default values always must be stored*/);
             if (__Info.Endec != null)
                 s = __Info.Endec.Encrypt(s);
@@ -140,12 +140,14 @@ namespace Cliver
         {
             lock (this)
             {
+                if (!__Saving())
+                    return;
                 if (__Info != correctSettingsFieldInfo)
                     //it can happen when:
                     //- there are several settings fields of the same type and their __Info's were exchanged from the custom code;
                     //- Config was reloaded while an old object was preserved;
                     //All this will lead to a confusion.
-                    throw new Exception("Settings field '" + correctSettingsFieldInfo.FullName + "' cannot be saved because its __Info has been altered.");
+                    throw new Exception($"Settings field {nameof(correctSettingsFieldInfo)}.{nameof(correctSettingsFieldInfo.FullName)} cannot be saved because its {nameof(__Info)} has been altered.");
                 __save();
             }
         }
