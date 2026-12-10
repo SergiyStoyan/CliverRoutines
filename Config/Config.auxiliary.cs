@@ -55,12 +55,15 @@ namespace Cliver
         /// <typeparam name="S"></typeparam>
         /// <param name="settings"></param>
         /// <param name="jsonSerializerSettings">allows to customize cloning</param>
+        /// <param name="trigger__Created"></param>
         /// <returns></returns>
-        public static S __CreateClone<S>(this S settings, JsonSerializerSettings jsonSerializerSettings = null) where S : Settings, new()
+        public static S __CreateClone<S>(this S settings, JsonSerializerSettings jsonSerializerSettings = null, bool trigger__Created = false) where S : Settings, new()
         {
-            S s = Serialization.Json.Clone(settings, jsonSerializerSettings);
+            S s = (S)Serialization.Json.Clone(settings.GetType(), settings, jsonSerializerSettings);
             if (settings.__Info != null)
                 s.__Info = settings.__Info;
+            if (trigger__Created)
+                s.Trigger__Created();
             return s;
         }
         #endregion

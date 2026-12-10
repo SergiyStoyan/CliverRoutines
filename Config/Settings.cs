@@ -178,7 +178,7 @@ namespace Cliver
         public void __Reload()
         {
             if (__state != __State.Creating && !__IsAttached())//while technically it is possible, it could lead to a confusion: called on one object it might replace an other one!
-                throw new Exception("This method cannot be performed on this Settings object because it is not attached to its Settings field (" + __Info?.FullName + ").");
+                throw new Exception($"This method cannot be performed on this {nameof(Settings)} object because it is not attached to its {nameof(Settings)} field {__Info?.FullName}.");
             __Info.ReloadObject();
             __state = __State.ResetOrReloaded;
         }
@@ -192,7 +192,7 @@ namespace Cliver
             lock (this)
             {
                 if (__Info == null)//was created outside Config
-                    throw new Exception("This method cannot be performed on this Settings object because its __Info is not set.");
+                    throw new Exception($"This method cannot be performed on this {nameof(Settings)} object because its {nameof(__Info)} is not set.");
                 Settings settings = __create(__Info, false);
                 return !Serialization.Json.IsEqual(this, settings);
             }
@@ -226,6 +226,10 @@ namespace Cliver
         /// The object is created but not yet set to the respective Settings field/property.
         /// </summary>
         virtual protected void __Created() { }
+        internal void Trigger__Created()
+        {
+            __Created();
+        }
 
         /// <summary>
         /// The object is created and set to the respective Settings field/property.
