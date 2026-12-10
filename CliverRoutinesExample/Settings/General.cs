@@ -29,9 +29,10 @@ namespace Example
             ConfigExample.Log.Inform0("Settings attached: " + __Info.FullName);
         }
 
-        protected override void __Saving()
+        protected override bool __Saving()
         {
             ConfigExample.Log.Inform0("Settings saving...: " + __Info.FullName + " with indention: " + __Info.Indented);
+            return true;
         }
 
         protected override void __Saved()

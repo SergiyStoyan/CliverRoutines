@@ -38,9 +38,9 @@ namespace Cliver
                 if (value != null)
                 {
                     if (value.Type != GetType())
-                        throw new Exception("Disaccording SettingsFieldInfo Type field. It must be '" + GetType().FullName + "' while trying '" + value.Type.FullName + "'");
+                        throw new Exception($"Trying to set {nameof(SettingsFieldInfo)} with {nameof(SettingsFieldInfo.Type)} == {value.Type.FullName} when expected {GetType().FullName}");
                     if (Config.GetSettingsFieldInfo(value.FullName) != value)
-                        throw new Exception("This SettingsFieldInfo object is not registered in Config. Probably it was created before the re-initialization.");
+                        throw new Exception($"This SettingsFieldInfo object is not registered in {nameof(Config)}. Probably it was created before the re-initialization.");
                 }
                 __settingsFieldInfo = value;
             }
@@ -127,7 +127,8 @@ namespace Cliver
         void __save()
         {
             __TypeVersion = __Info.TypeVersion;
-            __Saving();
+            if (!__Saving())
+                return;
             string s = Serialization.Json.Serialize(this, __Info.Indented, true, !__Info.NullSerialized, false/*!!!default values always must be stored*/);
             if (__Info.Endec != null)
                 s = __Info.Endec.Encrypt(s);
@@ -234,9 +235,12 @@ namespace Cliver
         }
 
         /// <summary>
-        /// 
+        /// Stops saving if returns FALSE.
         /// </summary>
-        virtual protected void __Saving() { }
+        virtual protected bool __Saving()
+        {
+            return true;
+        }
 
         /// <summary>
         /// 
