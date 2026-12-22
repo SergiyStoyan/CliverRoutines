@@ -10,6 +10,8 @@ using System.Linq;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
+#pragma warning disable IDE1006 //suppress: naming rule violation prefix '__' is not expected
+
 namespace Cliver
 {
     public partial class Config

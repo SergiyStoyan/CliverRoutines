@@ -7,7 +7,7 @@
     <Copyright>Sergiy Stoyan</Copyright>
     <Authors>Sergiy Stoyan</Authors>
     <Company>CliverSoft</Company>
-	<Version>7.7.3
+	<Version>7.8.0
 .$([MSBuild]::Divide($([MSBuild]::Subtract($([System.DateTimeOffset]::UtcNow.ToUnixTimeSeconds()), 1787830000)), 600))</Version>
     <Title>Cross-platform routines needed in the most applications.</Title>
     <PackageProjectUrl>https://github.com/sergiystoyan/CliverRoutines</PackageProjectUrl>
@@ -52,10 +52,16 @@
 
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <PackageReleaseNotes>6.65 =&gt; 7.1
+    <PackageReleaseNotes>6.*: =&gt; 7.8
 - (!)all Settings methods got prefix __;
-- (!)DateTimeRoutines upgraded;
+- Settings.__Loaded() =&gt; Settings.__Created();
+- Settings.__Saving() changed;
+- Settings.__Attached() added;
+- Log updated;
+- DateTimeRoutines upgraded;
 - SleepRoutines =&gt; WaitRoutines;
+- AssemblyRoutines() upgraded;
+- Enum.HasAnyFlag(), HasAllFlags() added;
 
 6.64 =&gt; 6.65
 - GetTypes() fixed;

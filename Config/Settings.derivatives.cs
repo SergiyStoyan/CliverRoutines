@@ -7,6 +7,8 @@
 using System;
 using System.IO;
 
+#pragma warning disable IDE1006 //suppress: naming rule violation prefix '__' is not expected
+
 namespace Cliver
 {
     /// <summary>

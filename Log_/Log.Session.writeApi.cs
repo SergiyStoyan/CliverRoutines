@@ -139,10 +139,10 @@ namespace Cliver
                 Default.Write(e);
             }
 
-            //public void Write(string message, Exception e)
-            //{
-            //    Default.Write(message, e);
-            //}
+            public void Write(string message, Exception e)
+            {
+                Default.Write(message, e);
+            }
         }
     }
 }

@@ -245,9 +245,9 @@ namespace Cliver
         /// </summary>
         /// <param name="message"></param>
         /// <param name="e"></param>
-        //static public void Write(string message, Exception e)
-        //{
-        //    Head.Write(message, e);
-        //}       
+        static public void Write(string message, Exception e)
+        {
+            Head.Write(message, e);
+        }
     }
 }

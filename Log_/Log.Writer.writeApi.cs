@@ -124,78 +124,84 @@ namespace Cliver
             }
 
             /// <summary>
-            /// Base writting exception method which treats the message depending on the exception's type.
+            /// Writting exception method that treats the message depending on the exception's type.
             /// </summary>
             /// <param name="e"></param>
             /// <exception cref="Exception"></exception>
             public void Write(Exception e)
             {
+                //MessageException me = e as MessageException;
+                //if (me != null)
+                //{
+                //    switch (me.MessageType)
+                //    {
+                //        case MessageType.INFORM:
+                //            if (me.PrintDetails)
+                //                Inform0(e.Message);
+                //            else
+                //                Inform(e.Message);
+                //            break;
+                //        case MessageType.WARNING:
+                //            if (me.PrintDetails)
+                //                Warning(e.Message);
+                //            else
+                //                Warning2(e.Message);
+                //            break;
+                //        case MessageType.ERROR:
+                //            if (me.PrintDetails)
+                //                Error(e.Message);
+                //            else
+                //                Error2(e.Message);
+                //            break;
+                //        default:
+                //            throw new Exception("Unexpected MessageType in the exception: " + me.MessageType);
+                //    }
+                //}
+                //else
+                //    Error(e);
+                Write(null, e);
+            }
+
+
+            /// <summary>
+            /// Writting exception method that treats the message depending on the exception's type.
+            /// </summary>
+            /// <param name="message"></param>
+            /// <param name="e"></param>
+            /// <exception cref="Exception"></exception>
+            public void Write(string message, Exception e)
+            {
                 MessageException me = e as MessageException;
                 if (me != null)
                 {
+                    message = (string.IsNullOrEmpty(message) ? "" : message + "\r\n") + e.Message;
                     switch (me.MessageType)
                     {
                         case MessageType.INFORM:
                             if (me.PrintDetails)
-                                Inform0(e.Message);
+                                Inform0(message);
                             else
-                                Inform(e.Message);
+                                Inform(message);
                             break;
                         case MessageType.WARNING:
                             if (me.PrintDetails)
-                                Warning(e.Message);
+                                Warning(message);
                             else
-                                Warning2(e.Message);
+                                Warning2(message);
                             break;
                         case MessageType.ERROR:
                             if (me.PrintDetails)
-                                Error(e.Message);
+                                Error(message);
                             else
-                                Error2(e.Message);
+                                Error2(message);
                             break;
                         default:
                             throw new Exception("Unexpected MessageType in the exception: " + me.MessageType);
                     }
                 }
                 else
-                    Error(e);
+                    Error(message, e);
             }
-
-            //public void Write(string message, Exception e)
-            //{
-            //    MessageException me = e as MessageException;
-            //    if (me != null)
-            //    {
-            //        if (!string.IsNullOrEmpty(message))
-            //            message += "\r\n";
-            //        message += e.Message;
-            //        switch (me.MessageType)
-            //        {
-            //            case MessageType.INFORM:
-            //                if (me.PrintDetails)
-            //                    Inform0(message);
-            //                else
-            //                    Inform(message);
-            //                break;
-            //            case MessageType.WARNING:
-            //                if (me.PrintDetails)
-            //                    Warning(message);
-            //                else
-            //                    Warning2(message);
-            //                break;
-            //            case MessageType.ERROR:
-            //                if (me.PrintDetails)
-            //                    Error(message);
-            //                else
-            //                    Error2(message);
-            //                break;
-            //            default:
-            //                throw new Exception("Unexpected MessageType in the exception: " + me.MessageType);
-            //        }
-            //    }
-            //    else
-            //        Error(message, e);
-            //}
         }
     }
 }

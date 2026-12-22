@@ -35,6 +35,22 @@ namespace Cliver
                     yield return v;
         }
 
+        public static bool HasAnyFlag<T>(this T e, params T[] vs) where T : Enum
+        {
+            foreach (T v in vs)
+                if (e.HasFlag(v))
+                    return true;
+            return false;
+        }
+
+        public static bool HasAllFlags<T>(this T e, params T[] vs) where T : Enum
+        {
+            foreach (T v in vs)
+                if (!e.HasFlag(v))
+                    return false;
+            return true;
+        }
+
         public static void ForEach<T>(this IEnumerable<T> enumeration, Action<T> action)
         {
             foreach (T item in enumeration)

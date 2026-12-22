@@ -132,7 +132,7 @@ namespace Cliver.Db
         /// Creates and caches/retrieves a command.
         /// </summary>
         /// <param name="sql"></param>
-        /// <param name="logLevel"></param>
+        /// <param name="logMessageType"></param>
         /// <returns></returns>
         public Command this[string sql, Cliver.Log.MessageType? logMessageType = null]
         {

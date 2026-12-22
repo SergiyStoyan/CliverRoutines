@@ -107,7 +107,7 @@ namespace Cliver
             return RunAsync(message, () => TaskRoutines.RunSync(functionAsync));
         }
 
-        virtual public T Run<T>(Func<T> function) where T : class
+        override public T Run<T>(Func<T> function)
         {
             return Run(null, function);
         }
